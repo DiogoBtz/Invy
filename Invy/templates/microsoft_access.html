@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/microsoft-access.css', v='20261130-3') }}">
+<section class="access-page">
+<header class="access-heading"><div><span class="access-eyebrow">ADMINISTRAÇÃO</span><h1>Pessoas e acessos</h1><p>Controle quem pode entrar no INVY e o que cada pessoa pode fazer.</p></div><a class="access-button access-secondary" href="/usuarios">↻ Atualizar</a></header>
+<div class="access-summary">
+{% for status,label in [('pending','Aguardando aprovação'),('approved','Acessos liberados'),('blocked','Acessos bloqueados')] %}
+<div class="access-stat"><span>{{ label }}</span><strong>{{ access_requests|selectattr('status','equalto',status)|list|length if status != 'blocked' else (access_requests|selectattr('status','equalto','denied')|list|length + access_requests|selectattr('status','equalto','revoked')|list|length) }}</strong></div>
+{% endfor %}
+</div>
+<div class="access-admin"><div class="access-avatar">DS</div><div><strong>Diogo Santos <span class="access-tag">Administrador</span></strong><p>diogo.santos@rfm.com.br</p></div><span class="access-managed"><span class="access-dot"></span> Acesso exclusivo pelo Microsoft 365</span></div>
+<section class="access-list">
+<header class="access-list-heading"><div><h2>Solicitações de acesso</h2><p>Novas pessoas aguardam sua aprovação antes de entrar.</p></div></header>
+<div class="access-filters" role="group" aria-label="Filtrar acessos"><button type="button" data-access-filter="all" aria-pressed="true">Todos</button><button type="button" data-access-filter="pending" aria-pressed="false">Pendentes</button><button type="button" data-access-filter="approved" aria-pressed="false">Liberados</button><button type="button" data-access-filter="blocked" aria-pressed="false">Bloqueados</button></div>
+<div class="access-results">
+{% for item in access_requests %}
+<article class="access-person" data-access-status="{{ item.status }}" data-access-search="{{ (item.name ~ ' ' ~ item.email)|lower }}">
+<div class="access-person-top"><div class="access-avatar">{{ item.name[:1]|upper }}</div><div class="access-person-name"><h3>{{ item.name }}</h3><p>{{ item.email }}</p></div><span class="access-status access-status-{{ item.status }}">{{ {'pending':'Aguardando aprovação','approved':'Liberado','denied':'Recusado','revoked':'Revogado'}.get(item.status,item.status) }}</span></div>
+<div class="access-person-bottom"><p class="access-date">Solicitado em {{ item.display_at }}</p><div class="access-actions">
+{% if item.status != 'approved' %}
+<details class="access-permissions"><summary class="access-button access-primary">Liberar acesso <span aria-hidden="true">⌄</span></summary><form method="post" action="{{ url_for('microsoft_access_review',object_id=item.object_id,decision='approve') }}">{{ csrf_input()|safe }}<strong>Permissões no inventário</strong><p>A consulta é incluída. Selecione os acessos adicionais.</p><div class="access-choices"><span>✓ Consultar</span><label><input type="checkbox" name="can_create" value="1"> Criar</label><label><input type="checkbox" name="can_edit" value="1"> Editar</label><label><input type="checkbox" name="can_delete" value="1"> Excluir</label></div><button class="access-button access-primary" type="submit">Confirmar liberação</button></form></details>
+{% endif %}
+{% if item.status == 'pending' or item.status == 'approved' %}<form method="post" action="{{ url_for('microsoft_access_review',object_id=item.object_id,decision='revoke' if item.status=='approved' else 'deny') }}">{{ csrf_input()|safe }}<button class="access-button access-secondary" type="submit">{{ 'Revogar acesso' if item.status=='approved' else 'Recusar' }}</button></form>{% endif %}
+</div></div>
+</article>
+{% endfor %}
+<div class="access-empty" id="access-empty" {% if access_requests %}hidden{% endif %}><div class="access-empty-icon" aria-hidden="true">✓</div><h3>{{ 'Nenhum resultado encontrado' if access_requests else 'Tudo em dia por aqui' }}</h3><p>{{ 'Tente outro nome ou altere o filtro.' if access_requests else 'Quando alguém solicitar acesso pelo Microsoft 365, a solicitação aparecerá aqui para sua aprovação.' }}</p></div>
+</div>
+</section>
+<p class="access-footnote">Somente pessoas aprovadas podem acessar. Você pode revogar a autorização a qualquer momento.</p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/microsoft-access.js', v='20261130-3') }}" defer></script>{% endblock %}

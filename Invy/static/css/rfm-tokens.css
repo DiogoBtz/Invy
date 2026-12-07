@@ -1,0 +1,18 @@
+/* RFM Unified Ecosystem. Copy locally with tools/sync_rfm_tokens.py. */
+:root {
+  --rfm-color-ink:#13171f; --rfm-color-text:#2d363e; --rfm-color-muted:#62676c;
+  --rfm-color-sand:#b5a595; --rfm-color-stone:#d3c7ba; --rfm-color-neutral:#efecea;
+  --rfm-color-bg:#f5f5f4; --rfm-color-surface:#fff; --rfm-color-raised:#f8f8f7;
+  --rfm-color-line:#dedfdf; --rfm-color-control:#84898e; --rfm-color-focus:#716052;
+  --rfm-color-success:#287653; --rfm-color-success-bg:#eaf5ee;
+  --rfm-color-danger:#b94242; --rfm-color-danger-bg:#faecec;
+  --rfm-color-warning:#80611d; --rfm-color-warning-bg:#fbf3e2;
+  --rfm-color-info:#2f6ea8; --rfm-color-info-bg:#eaf2fa;
+  --rfm-font-title:'RFM Aktiv','Segoe UI',Arial,sans-serif;
+  --rfm-font-text:'Segoe UI',Arial,sans-serif;
+  --rfm-space-1:4px; --rfm-space-2:8px; --rfm-space-3:12px; --rfm-space-4:16px; --rfm-space-6:24px;
+  --rfm-radius:6px; --rfm-icon:18px; --rfm-focus-ring:2px solid var(--rfm-color-focus);
+  --rfm-shadow-menu:0 8px 28px #13171f16;
+  --rfm-motion-hover:140ms; --rfm-motion-focus:150ms; --rfm-motion-dropdown:160ms;
+  --rfm-motion-panel:200ms; --rfm-motion-chart:380ms;
+}

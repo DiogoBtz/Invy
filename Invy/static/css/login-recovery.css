@@ -1,0 +1,17 @@
+/* Posicao do link "Esqueci minha senha". */
+.login-recovery-link {
+    margin-top: 18px;
+    text-align: left;
+    font-size: 14px;
+}
+
+.login-recovery-link a {
+    color: var(--login-accent, #2563eb);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.login-recovery-link a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}

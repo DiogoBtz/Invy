@@ -1,16 +1,19 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+{% include "partials/_rfm_favicon.html" %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/rfm-tokens.css', v='rfm-unified-1') }}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ page_title or 'Licenca - Invy' }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/scope-system.css', v='rfm-unified-1') }}">
 </head>
-<body class="login-page login-v2-page license-gate-page">
+<body class="login-page login-v2-page license-gate-page rfm-app scope-standalone">
     <main class="license-gate-shell">
         <section class="license-gate-panel">
             <div class="license-gate-copy">
-                <span class="login-v2-kicker">Invy / Licenca</span>
+                <span class="login-v2-kicker">Invy / Licença</span>
                 <h1>Acesso interrompido</h1>
                 <p>{{ resultado.message or 'Esta instalacao nao conseguiu validar a licenca.' }}</p>
             </div>

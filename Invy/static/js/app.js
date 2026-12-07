@@ -1,11 +1,28 @@
 ﻿// Comportamentos globais: toasts, confirmacoes e animacao leve de entrada.
+// Open the optional collaborator form from existing sidebar and page links.
+(() => {
+    const openCollaboratorForm = () => {
+        if (location.hash !== '#novo-colaborador') return;
+        const form = document.querySelector('details#novo-colaborador');
+        if (!form) return;
+        form.open = true;
+        form.querySelector('input[name="display_name"]')?.focus();
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openCollaboratorForm, {once: true});
+    else openCollaboratorForm();
+    window.addEventListener('hashchange', openCollaboratorForm);
+    document.addEventListener('click', event => {
+        const link = event.target.closest('a[href="#novo-colaborador"]');
+        if (link && location.hash === '#novo-colaborador') openCollaboratorForm();
+    });
+})();
 (function () {
     function closeToast(toast) {
         if (!toast) {
             return;
         }
         toast.classList.add("is-hiding");
-        window.setTimeout(() => toast.remove(), 220);
+        window.setTimeout(() => toast.remove(), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 200);
     }
 
     function showToast(message, category = "success") {
@@ -18,15 +35,22 @@
             document.body.prepend(stack);
         }
 
+        const duplicate = Array.from(stack.querySelectorAll(".toast-message:not(.is-hiding)")).find((item) =>
+            item.classList.contains(`toast-${category}`) && item.querySelector(".toast-body span")?.textContent === message
+        );
+        if (duplicate) return duplicate;
         const toast = document.createElement("div");
         toast.className = `toast-message toast-${category}`;
-        toast.setAttribute("role", "status");
+        toast.setAttribute("role", ["error", "danger"].includes(category) ? "alert" : "status");
+        const iconPath = category === "success" ? '<path d="M20 6 9 17l-5-5"></path>'
+            : ["error", "danger", "warning"].includes(category) ? '<path d="m12 3 10 18H2Z M12 9v4M12 17h.01"></path>'
+            : '<circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7h.01"></path>';
         toast.innerHTML = `
             <div class="toast-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg>
+                <svg viewBox="0 0 24 24">${iconPath}</svg>
             </div>
             <div class="toast-body">
-                <strong>${category === "success" ? "Tudo certo" : "Aviso"}</strong>
+                <strong>${category === "success" ? "Tudo certo" : ["error", "danger"].includes(category) ? "Falha na opera\u00e7\u00e3o" : "Aviso"}</strong>
                 <span></span>
             </div>
             <button type="button" class="toast-close" aria-label="Fechar aviso">×</button>
@@ -35,7 +59,10 @@
         toast.querySelector(".toast-body span").textContent = message;
         toast.querySelector(".toast-close").addEventListener("click", () => closeToast(toast));
         stack.appendChild(toast);
-        window.setTimeout(() => closeToast(toast), 5200);
+        if (!document.body.classList.contains("app-body") || !["error", "danger", "warning"].includes(category)) {
+            window.setTimeout(() => closeToast(toast), 5200);
+        }
+        return toast;
     }
 
     document.querySelectorAll(".toast-close").forEach((button) => {
@@ -43,7 +70,10 @@
     });
 
     window.setTimeout(() => {
-        document.querySelectorAll(".toast-message").forEach(closeToast);
+        document.querySelectorAll(".toast-message").forEach((toast) => {
+            const important = toast.matches(".toast-error, .toast-danger, .toast-warning");
+            if (!document.body.classList.contains("app-body") || !important) closeToast(toast);
+        });
     }, 5200);
 
     function cookieValue(name) {
@@ -67,20 +97,22 @@
             url.searchParams.set("download_token", token);
             link.href = url.toString();
 
-            showToast("Gerando exportacao...", "warning");
+            const exportNotice = showToast("Gerando exportação...", "info");
 
             const startedAt = Date.now();
             const timer = window.setInterval(() => {
                 if (cookieValue("invy_download_token") === token) {
                     window.clearInterval(timer);
                     clearCookie("invy_download_token");
-                    showToast("Exportacao concluida. Confira o arquivo na pasta de downloads.", "success");
+                    closeToast(exportNotice);
+                    showToast("Exportação concluída. Confira o arquivo na pasta de downloads.", "success");
                     return;
                 }
 
                 if (Date.now() - startedAt > 20000) {
                     window.clearInterval(timer);
-                    showToast("Se o download nao apareceu, confira os avisos da tela e tente novamente.", "warning");
+                    closeToast(exportNotice);
+                    showToast("Se o download não apareceu, confira os avisos da tela e tente novamente.", "warning");
                 }
             }, 500);
         });
@@ -1101,7 +1133,7 @@
                 });
                 const data = await response.json().catch(() => ({}));
                 if (!response.ok || !data.ok) {
-                    throw new Error(data.message || "Nao consegui ler este PDF.");
+                    throw new Error(data.message || "Não consegui ler este PDF.");
                 }
 
                 appendTags(data.service_tags || []);
@@ -1223,7 +1255,7 @@
         button.addEventListener("click", async () => {
             const url = button.dataset.softwaresUrl;
             if (!url || !panel || !loading || !message || !table || !tableWrap || !tbody) {
-                showToast("Nao encontrei a configuracao da consulta Acronis nesta tela.", "error");
+                showToast("Não encontrei a configuração da consulta Acronis nesta tela.", "error");
                 return;
             }
 
@@ -1232,6 +1264,7 @@
             button.textContent = "Consultando...";
             panel.style.display = "block";
             panel.classList.add("is-loading");
+            panel.setAttribute("aria-busy", "true");
             loading.style.display = "";
             setAcronisState("Consultando", "is-syncing");
             setMetric(total, "-");
@@ -1305,13 +1338,14 @@
                 tableWrap.style.display = "";
                 table.style.display = "";
             } catch (error) {
-                setAcronisState("Erro", "is-warning");
+                setAcronisState("Erro", "is-error");
                 setMetric(status, "Erro");
                 setSoftwaresMessage(message, error.message || "Erro ao conectar com a API.");
                 showToast(error.message || "Erro ao conectar com a API.", "error");
             } finally {
                 loading.style.display = "none";
                 panel.classList.remove("is-loading");
+                panel.setAttribute("aria-busy", "false");
                 button.disabled = false;
                 button.textContent = originalText;
             }
@@ -1362,7 +1396,7 @@
         button.addEventListener("click", async () => {
             const url = button.dataset.genaiUrl;
             if (!url || !panel || !loading || !message || !tableWrap || !tbody) {
-                showToast("Nao encontrei a configuracao da consulta GenAI nesta tela.", "error");
+                showToast("Não encontrei a configuração da consulta GenAI nesta tela.", "error");
                 return;
             }
 
@@ -1371,6 +1405,7 @@
             button.textContent = "Consultando...";
             panel.style.display = "block";
             panel.classList.add("is-loading");
+            panel.setAttribute("aria-busy", "true");
             loading.style.display = "";
             tableWrap.style.display = "none";
             tbody.innerHTML = "";
@@ -1404,7 +1439,7 @@
 
                 setMetric(total, String(apps.length));
                 setMetric(alertsTotal, String(alerts.length));
-                setMetric(coverage, protection.enabled ? "Ativo" : "Nao ativo");
+                setMetric(coverage, protection.enabled ? "Ativo" : "Não ativo");
                 setMetric(
                     coverageDetail,
                     protectedEndpoints > 0 ? `${protectedEndpoints} endpoints protegidos` : (protection.error || "Sem contagem retornada")
@@ -1412,7 +1447,7 @@
                 setGenaiState(protection.enabled ? "Protegido" : "Sem cobertura", protection.enabled ? "is-online" : "is-warning");
 
                 if (!apps.length) {
-                    showGenaiMessage(body.source_status || "Nenhum aplicativo de IA detectado para este patrimonio.");
+                    showGenaiMessage(body.source_status || "Nenhum aplicativo de IA encontrado no inventário deste patrimônio.");
                 } else {
                     apps.forEach((app) => {
                         const row = document.createElement("tr");
@@ -1445,13 +1480,14 @@
                     alertsBlock.style.display = "";
                 }
             } catch (error) {
-                setGenaiState("Erro", "is-warning");
+                setGenaiState("Erro", "is-error");
                 setMetric(coverage, "Erro");
                 showGenaiMessage(error.message || "Erro ao conectar com a API GenAI.");
                 showToast(error.message || "Erro ao conectar com a API GenAI.", "error");
             } finally {
                 loading.style.display = "none";
                 panel.classList.remove("is-loading");
+                panel.setAttribute("aria-busy", "false");
                 button.disabled = false;
                 button.textContent = originalText;
             }
@@ -1466,11 +1502,32 @@
         return;
     }
 
+    // Associate existing labels without changing validation or submitted field names.
+    document.querySelectorAll(".content label:not([for])").forEach((label, index) => {
+        if (label.querySelector("input, select, textarea")) return;
+        const control = label.nextElementSibling;
+        if (!control?.matches("input, select, textarea")) return;
+        if (!control.id) control.id = `invy-labeled-field-${index}`;
+        label.htmlFor = control.id;
+    });
+    document.querySelectorAll(".side-nav-link.active").forEach((link) => {
+        link.setAttribute("aria-current", "page");
+    });
+
     const sidebar = document.querySelector(".sidebar-v2");
     const sidebarToggle = document.querySelector("[data-sidebar-toggle]");
 
     if (sidebar && sidebarToggle) {
         const storageKey = "invy:sidebar:collapsed";
+        const mobileMenu = window.matchMedia("(max-width: 980px)");
+        const content = document.querySelector("main.content");
+        const backdrop = document.createElement("button");
+        backdrop.type = "button";
+        backdrop.className = "mobile-menu-backdrop";
+        backdrop.setAttribute("aria-label", "Fechar menu");
+        backdrop.tabIndex = -1;
+        backdrop.hidden = true;
+        appBody.appendChild(backdrop);
         const focusableItems = sidebar.querySelectorAll("a, button, input, select, textarea, [tabindex]");
 
         const readSidebarState = () => {
@@ -1495,10 +1552,14 @@
             sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
             sidebarToggle.setAttribute("aria-label", collapsed ? "Mostrar menu lateral" : "Esconder menu lateral");
             sidebarToggle.setAttribute("title", collapsed ? "Mostrar menu lateral" : "Esconder menu lateral");
+            const mobileOpen = mobileMenu.matches && !collapsed;
+            backdrop.hidden = !mobileOpen;
+            appBody.classList.toggle("mobile-menu-open", mobileOpen);
+            if (content) content.inert = mobileOpen;
 
             focusableItems.forEach((item) => {
                 if (collapsed) {
-                    if (item.hasAttribute("tabindex")) {
+                    if (item.hasAttribute("tabindex") && item.dataset.previousTabindex === undefined && item.getAttribute("tabindex") !== "-1") {
                         item.dataset.previousTabindex = item.getAttribute("tabindex");
                     }
 
@@ -1515,12 +1576,28 @@
                 item.removeAttribute("tabindex");
             });
 
-            if (shouldSave) {
+            if (shouldSave && !mobileMenu.matches) {
                 saveSidebarState(collapsed);
             }
         };
 
-        setSidebarState(readSidebarState(), false);
+        setSidebarState(mobileMenu.matches || readSidebarState(), false);
+        mobileMenu.addEventListener("change", () => {
+            setSidebarState(mobileMenu.matches || readSidebarState(), false);
+        });
+        backdrop.addEventListener("click", () => {
+            setSidebarState(true, false);
+            sidebarToggle.focus();
+        });
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && mobileMenu.matches && !appBody.classList.contains("sidebar-is-collapsed")) {
+                setSidebarState(true, false);
+                sidebarToggle.focus();
+            }
+        });
+        sidebar.addEventListener("click", (event) => {
+            if (mobileMenu.matches && event.target.closest("a")) setSidebarState(true, false);
+        });
 
         sidebarToggle.addEventListener("click", () => {
             setSidebarState(!appBody.classList.contains("sidebar-is-collapsed"), true);
@@ -1709,7 +1786,7 @@
 
             const renderItems = (items) => {
                 if (!items.length) {
-                    renderEmpty("Nenhum patrimonio encontrado.");
+                    renderEmpty("Nenhum patrimônio encontrado.");
                     return;
                 }
 
@@ -1739,7 +1816,7 @@
 
                     const badge = document.createElement("em");
                     badge.className = item.disponivel ? "is-available" : "is-blocked";
-                    badge.textContent = item.motivo || (item.disponivel ? "Disponivel" : "Indisponivel");
+                    badge.textContent = item.motivo || (item.disponivel ? "Disponível" : "Indisponível");
 
                     button.append(main, badge);
                     fragment.appendChild(button);
@@ -1775,7 +1852,7 @@
                     }
                     renderItems(payload.items || []);
                 } catch (error) {
-                    renderEmpty("Nao foi possivel consultar agora.");
+                    renderEmpty("Não foi possível consultar agora.");
                 }
             };
 
@@ -1805,7 +1882,7 @@
                 input.value = button.dataset.equipmentCode || input.value;
                 lastQuery = "";
                 clearResults();
-                showToast("Patrimonio selecionado para vinculo.", "success");
+                showToast("Patrimônio selecionado para vínculo.", "success");
             });
         });
     }
@@ -1821,52 +1898,18 @@
                 const firstField = form.querySelector("[name='signer_name'], [name='signer_email']");
                 firstField?.focus({ preventScroll: true });
                 firstField?.scrollIntoView({ behavior: "smooth", block: "center" });
-                showToast("Confira nome, e-mail, CPF, copias e mensagem antes de enviar.", "warning");
+                showToast("Confira nome, e-mail, CPF, cópias e mensagem antes de enviar.", "warning");
                 window.setTimeout(() => form.classList.remove("is-reviewing-fields"), 4200);
             });
         });
     }
 
-    const animatedItems = document.querySelectorAll(
-        ".workspace-bar, .topbar, .stat-box, .panel, .equipment-result-card, .history-card, .history-event-card, .owner-card, .table-wrap tbody tr"
-    );
-
-    animatedItems.forEach((item, index) => {
-        item.classList.add("tech-in");
-        item.style.setProperty("--motion-delay", `${Math.min(index * 18, 260)}ms`);
-    });
-
+    // Restrict entrance effects to the four summary cards. Real values stay visible.
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    function animateStatNumber(element) {
-        const rawValue = element.textContent.trim();
-        const numericValue = rawValue.replace(/[^\d]/g, "");
-
-        if (!numericValue || prefersReducedMotion) {
-            return;
-        }
-
-        const target = Number.parseInt(numericValue, 10);
-        if (!Number.isFinite(target) || target < 1 || target > 999999) {
-            return;
-        }
-
-        const formatter = new Intl.NumberFormat("pt-BR");
-        const start = performance.now();
-        const duration = 820;
-
-        function tick(now) {
-            const progress = Math.min((now - start) / duration, 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            element.textContent = formatter.format(Math.round(target * eased));
-
-            if (progress < 1) {
-                window.requestAnimationFrame(tick);
-            }
-        }
-
-        element.textContent = "0";
-        window.requestAnimationFrame(tick);
+    if (!prefersReducedMotion) {
+        document.querySelectorAll(".dashboard-stats > .stat-box").forEach((item) => {
+            item.classList.add("ui-card-enter");
+        });
     }
 
     function setupHistoryDetails() {
@@ -1902,6 +1945,5 @@
 
     window.requestAnimationFrame(() => {
         appBody.classList.add("is-ready");
-        document.querySelectorAll(".stat-box h3").forEach(animateStatNumber);
     });
 })();

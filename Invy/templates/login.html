@@ -1,121 +1,61 @@
-﻿{# Login tem layout proprio para nao carregar a sidebar antes da autenticacao. #}
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ page_title or ('Login - ' ~ (brand.name|default('Invy'))) }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='invy-login-logo-hq-20260922') }}">
+{% include "partials/_rfm_favicon.html" %}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrar | Invy</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login-scope.css', v='20261207-modelo2') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login-seasonal.css', v='rfm-login-xmas-20261207') }}">
+{% block login_extra_head %}{% endblock %}
 </head>
-
-{% set brand_name = brand.name|default('Invy') %}
-{% set brand_client = brand.client|default('Sua empresa', true) %}
-{% set brand_product = brand.product|default('Inventario de TI') %}
-{% set brand_tagline = brand.tagline|default('Inventario, garantias e notas fiscais em uma rotina so.') %}
-{% set brand_logo = brand.logo_path|default('images/invy-logo.png', true) %}
-{% set brand_logo_login = 'images/invy-logo-login-transparent-2x.png' %}
-
-<body
-    class="login-page login-v2-page"
-    style="--login-accent: {{ brand.accent|default('#2563eb') }}; --login-accent-alt: {{ brand.accent_alt|default('#14b8a6') }}; --app-brand-accent: {{ brand.accent|default('#2563eb') }}; --app-brand-accent-alt: {{ brand.accent_alt|default('#14b8a6') }};"
->
-
-{% include "_flash_messages.html" %}
-
-<main class="login-v2-shell">
-    <section class="login-v2-visual" aria-label="{{ brand_product }} {{ brand_client }}">
-        <div class="login-v2-brand">
-            <div class="login-brand-copy">
-                <strong>{{ brand_name }}</strong>
-                <small>{{ brand_product }} para {{ brand_client }}</small>
-            </div>
-        </div>
-
-        <div class="login-logo-hero" aria-hidden="true">
-            <img src="{{ url_for('static', filename=brand_logo_login) }}" alt="">
-        </div>
-    </section>
-
-    <section class="login-v2-panel" aria-labelledby="login-title">
-        <div class="login-panel-brand" aria-hidden="true">
-            <span class="login-panel-logo-card">
-                <img src="{{ url_for('static', filename=brand_logo) }}" alt="">
-            </span>
-            <div>
-                <strong>{{ brand_name }}</strong>
-                <small>{{ brand_product }} para {{ brand_client }}</small>
-            </div>
-        </div>
-
-        <div class="login-partners" aria-label="Integrações e parcerias">
-            <span class="login-partners-kicker">Integrações e parcerias</span>
-            <div class="login-partners-grid">
-                <div class="login-partner-card login-partner-card-acronis">
-                    <img src="{{ url_for('static', filename='images/acronis/acronis.png') }}" alt="Acronis Cyber Protect">
-                </div>
-                <div class="login-partner-card login-partner-card-graph">
-                    <img src="{{ url_for('static', filename='images/partners/microsoft-graph.png') }}" alt="Microsoft Graph">
-                </div>
-                <div class="login-partner-card login-partner-card-docusign">
-                    <img src="{{ url_for('static', filename='images/partners/docusign.png') }}" alt="DocuSign">
-                </div>
-                <div class="login-partner-card login-partner-card-dell">
-                    <img src="{{ url_for('static', filename='images/partners/dell.jpg') }}" alt="Dell">
-                </div>
-            </div>
-        </div>
-
-        <div class="login-v2-heading">
-            <span class="login-v2-kicker">{{ brand_client }} / Acesso seguro</span>
-            <h1 id="login-title">Acesse o {{ brand_name }}</h1>
-            <p>Entre para consultar equipamentos, garantias, notas fiscais e detalhes do inventario.</p>
-        </div>
-
-        <form method="post" class="login-v2-form">
-            {{ csrf_input()|safe }}
-
-            <div class="login-v2-field">
-                <label for="username">Usuario</label>
-                <div class="login-v2-input">
-                    <input
-                        type="text"
-                        id="username"
-                        name="username"
-                        placeholder="Ex: admin"
-                        autocomplete="username"
-                        autofocus
-                        required
-                    >
-                </div>
-            </div>
-
-            <div class="login-v2-field">
-                <label for="password">Senha</label>
-                <div class="login-v2-input">
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Digite sua senha"
-                        autocomplete="current-password"
-                        required
-                    >
-                </div>
-            </div>
-
-            <button type="submit" class="login-v2-submit">
-                <span>Entrar</span>
-            </button>
-        </form>
-
-        <footer class="login-v2-panel-footer">
-            <span>{{ brand_product }} - {{ brand_client }}</span>
-        </footer>
-    </section>
+{% set brand_client = 'Grupo RFM' %}
+<body>
+<main class="rfm-login">
+<section class="rfm-login__institutional" aria-labelledby="rfm-login-heading">
+<header class="rfm-login__brand"><img src="{{ url_for('static', filename='brand/rfm-light.svg') }}" width="96" height="38" alt="Grupo RFM"><span>INVY</span></header>
+<div class="rfm-login__introduction"><span class="rfm-login__eyebrow">TECNOLOGIA DA INFORMAÇÃO</span><h1 id="rfm-login-heading">Gestão de inventário</h1><div class="rfm-login__rule" aria-hidden="true"></div><p class="rfm-login__eyebrow">Equipamentos, pessoas e ativos de TI em um só lugar.</p>
+<ul class="rfm-login__features">
+<li><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span><div><strong>Equipamentos e patrimônio</strong><small>Cadastro, histórico, fontes e monitores vinculados</small></div></li>
+<li><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><div><strong>Colaboradores e termos</strong><small>Responsáveis, entregas e termos assinados</small></div></li>
+<li><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span><div><strong>Notas fiscais e garantias</strong><small>Compras, pagantes e prazos de garantia</small></div></li>
+</ul></div>
+<div class="rfm-login__pattern" aria-hidden="true"></div>
+<footer class="rfm-login__institutional-footer"><span>Grupo RFM</span><span>Inventário de TI</span></footer>
+</section>
+<section class="rfm-login__authentication" aria-labelledby="login-title">
+<div class="rfm-login__entry">
+{% block login_heading %}
+<span class="rfm-login__eyebrow">ACESSO CORPORATIVO</span><h2 id="login-title">Entrar no Invy</h2><p class="rfm-login__description">Utilize sua conta Microsoft 365 da RFM.</p>
+{% endblock %}
+{% set flashes = flash_messages() %}
+{% if flashes %}<div class="login-notices" aria-live="polite">{% for item in flashes %}<p class="error" role="status">{{ item.message }}</p>{% endfor %}</div>{% endif %}
+{% block login_form %}
+{% if config.get('INVY_MICROSOFT_LOGIN_ENABLED') %}
+<a class="rfm-login__microsoft" href="{{ url_for('microsoft_login_start', next=request.args.get('next', '/')) }}"><img src="{{ url_for('static', filename='brand/microsoft.svg') }}" width="20" height="20" alt=""><span>Entrar com Microsoft 365</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+{% endif %}
+{% if not config.get('INVY_MICROSOFT_LOGIN_ENABLED') or config.get('INVY_PASSWORD_LOGIN_ENABLED') %}
+{% if config.get('INVY_MICROSOFT_LOGIN_ENABLED') %}<details class="login-local"><summary>Acesso com senha</summary>{% endif %}
+<form method="post" class="login-v2-form">
+{{ csrf_input()|safe }}
+<div class="login-v2-field"><label for="username">Usuário</label><input type="text" id="username" name="username" autocomplete="username" required></div>
+<div class="login-v2-field"><label for="password">Senha</label><input type="password" id="password" name="password" autocomplete="current-password" required></div>
+<button type="submit" class="login-v2-submit">Entrar</button>
+</form>
+{% if 'forgot_password' in config.get('PUBLIC_RECOVERY_ENDPOINTS', []) %}<div class="login-recovery-link"><a href="{{ url_for('forgot_password') }}">Esqueci minha senha</a></div>{% endif %}
+{% if config.get('INVY_MICROSOFT_LOGIN_ENABLED') %}</details>{% endif %}
+{% endif %}
+{% endblock %}
+{% set scope_link = scope_asset_url() if scope_asset_url is defined else None %}
+{% if scope_link %}<a class="rfm-login__scope" href="{{ scope_link }}"><span>Precisa abrir um chamado? <strong>Scope</strong></span><em>Abrir <span aria-hidden="true">→</span></em></a>{% endif %}
+{# Entrar com o Microsoft 365 sem acesso já registra o pedido para aprovação (microsoft_login.py). #}
+<div class="rfm-login__help"><span>Precisa de acesso?</span>{% if config.get('INVY_MICROSOFT_LOGIN_ENABLED') %}<a href="{{ url_for('microsoft_login_start', next=request.args.get('next', '/')) }}" title="Entre com sua conta Microsoft 365: o pedido de acesso vai para aprovação da TI">Solicitar à equipe de TI</a>{% else %}<span>Fale com a equipe de TI</span>{% endif %}</div>
+<div class="rfm-login__security"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg><span>Autenticação gerenciada pelo Microsoft 365</span></div>
+</div>
+</section>
 </main>
-
-<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
-<script src="{{ url_for('static', filename='js/login.js') }}" defer></script>
-
+{% block scripts %}{% endblock %}
+<script src="{{ url_for('static', filename='js/seasonal-hat.js', v='rfm-xmas-20261207') }}" defer></script>
+<script src="{{ url_for('static', filename='js/login-seasonal.js', v='rfm-login-xmas-20261207') }}" defer></script>
 </body>
 </html>

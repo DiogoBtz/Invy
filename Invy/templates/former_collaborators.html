@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar"><div><h1>Antigos colaboradores</h1>
+<div class="subtitle">Descubra quais máquinas passaram por cada colaborador, mesmo após a exclusão do cadastro.</div></div></div>
+<div class="panel">
+  <form method="get" class="search-box">
+    <input type="search" name="q" value="{{ query }}" maxlength="100" placeholder="Nome, patrimônio ou Service Tag" aria-label="Pesquisar histórico de colaboradores" required>
+    <button class="btn btn-primary" type="submit">Pesquisar</button>
+    {% if query %}<a class="btn btn-secondary" href="{{ url_for('former_collaborators') }}">Limpar</a>{% endif %}
+  </form>
+  <p class="section-note">As datas indicam o primeiro e o último registro encontrado para a pessoa nessa máquina; não representam necessariamente a entrega e a devolução. A consulta inclui responsáveis anteriores e atuais.</p>
+</div>
+{% if query %}
+<div class="panel section-spacer">
+  <h2>{{ results|length }} vínculo(s) encontrado(s)</h2>
+  {% if results %}<div class="table-wrap"><table>
+    <thead><tr><th>Colaborador no histórico</th><th>Patrimônio</th><th>Service Tag</th><th>Equipamento</th><th>Primeiro / último registro</th><th>Responsável atual</th><th>Status atual</th><th>Detalhes</th></tr></thead>
+    <tbody>{% for item in results %}<tr>
+      <td data-label="Colaborador no histórico">{{ item.former_name }}</td>
+      <td data-label="Patrimônio">{{ item.patrimonio or 'Cadastro indisponível' }}</td>
+      <td data-label="Service Tag">{{ item.service_tag or item.historical_serial or '-' }}</td>
+      <td data-label="Equipamento">{{ item.model or '-' }}</td>
+      <td data-label="Registros">{{ item.first_seen or '-' }} / {{ item.last_seen or '-' }}</td>
+      <td data-label="Responsável atual">{{ item.current_name or 'Sem responsável vinculado' }}</td>
+      <td data-label="Status atual">{{ item.status or '-' }}</td>
+      <td>{% if item.patrimonio or item.service_tag %}<a class="btn btn-secondary btn-compact" href="{{ url_for('historico_service_tag', equipamento_id=item.equipment_id) }}">Abrir histórico</a>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>{% else %}<p>Nenhum registro encontrado para “{{ query }}”. Tente parte do nome, patrimônio ou Service Tag.</p>{% endif %}
+</div>
+{% else %}<div class="panel section-spacer"><p>Digite o nome do colaborador para consultar as máquinas registradas no histórico.</p></div>{% endif %}
+{% endblock %}

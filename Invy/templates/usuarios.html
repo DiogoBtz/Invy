@@ -4,23 +4,21 @@
 
 <div class="topbar">
     <div>
-        <h1>Usuarios</h1>
+        <h1>Usuários</h1>
         <div class="subtitle">Gerencie acessos internos do sistema</div>
     </div>
 </div>
 
 <div class="stats">
-    <div class="stat-box"><h3>{{ resumo.total }}</h3><p>Usuarios</p></div>
+    <div class="stat-box"><h3>{{ resumo.total }}</h3><p>Usuários</p></div>
     <div class="stat-box"><h3>{{ resumo.admins }}</h3><p>Administradores</p></div>
-    <div class="stat-box"><h3>{{ resumo.rh }}</h3><p>Perfil RH</p></div>
-    <div class="stat-box"><h3>{{ resumo.chamados_rh }}</h3><p>Chamados RH</p></div>
     <div class="stat-box"><h3>{{ resumo.podem_criar }}</h3><p>Podem criar</p></div>
     <div class="stat-box"><h3>{{ resumo.podem_excluir }}</h3><p>Podem excluir</p></div>
 </div>
 
 <div class="panel user-list-panel">
-    <div class="section-title">Usuarios cadastrados</div>
-    <div class="section-note">Contas que podem acessar o Invy e suas permissoes atuais.</div>
+    <div class="section-title">Usuários cadastrados</div>
+    <div class="section-note">Contas que podem acessar o Invy e suas permissões atuais.</div>
     <div class="table-wrap">
         <table class="user-list-table">
             <thead>
@@ -30,7 +28,7 @@
                     <th>E-mail</th>
                     <th>Perfil</th>
                     <th>Status</th>
-                    <th>Permissoes</th>
+                    <th>Permissões</th>
                     <th>Contexto</th>
                     <th>Criado em</th>
                     <th>Ações</th>
@@ -46,21 +44,21 @@
                     </td>
                     <td data-label="Login">{{ item.username }}</td>
                     <td data-label="E-mail">{{ item.email or '-' }}</td>
-                    <td data-label="Perfil"><span class="badge">{{ item.profile_label }}</span></td>
+                    <td data-label="Perfil"><span class="badge">{{ 'Acesso restrito' if item.is_rh else item.profile_label }}</span></td>
                     <td data-label="Status">
                         <span class="status-pill" data-status="{{ 'sim' if item.active else 'nao' }}">
                             {{ 'Ativo' if item.active else 'Inativo' }}
                         </span>
                     </td>
-                    <td data-label="Permissoes">
+                    <td data-label="Permissões">
                         <div class="user-permission-list">
                             {% if item.can_view %}<span class="badge">Ver</span>{% endif %}
                             {% if item.can_create %}<span class="badge">Criar</span>{% endif %}
                             {% if item.can_edit %}<span class="badge">Editar</span>{% endif %}
                             {% if item.can_delete %}<span class="badge">Excluir</span>{% endif %}
-                            {% if item.can_see_rh_requests %}<span class="badge">RH</span>{% endif %}
-                            {% if not item.can_view and not item.can_create and not item.can_edit and not item.can_delete and not item.can_see_rh_requests %}
-                            <span class="muted">Sem permissoes</span>
+
+                            {% if not item.can_view and not item.can_create and not item.can_edit and not item.can_delete %}
+                            <span class="muted">Sem permissões</span>
                             {% endif %}
                         </div>
                     </td>
@@ -93,7 +91,7 @@
                     </td>
                 </tr>
                 {% else %}
-                <tr><td colspan="9">Nenhum usuario cadastrado.</td></tr>
+                <tr><td colspan="9">Nenhum usuário cadastrado.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
@@ -102,13 +100,13 @@
 
 {# Criacao de administradores exige codigo master para reduzir risco operacional. #}
 <div class="panel section-spacer">
-    <div class="section-title">Novo usuario</div>
+    <div class="section-title">Novo usuário</div>
     <div class="security-callout">
         <strong>Protecao de conta master</strong>
         <span>
-            Para criar outro administrador, informe o codigo master configurado no servidor.
+            Para criar outro administrador, informe o código master configurado no servidor.
             {% if not master_admin_code_configurado %}
-            No momento, novas contas master estao bloqueadas ate configurar <code>MASTER_ADMIN_CODE</code>.
+            No momento, novas contas master estao bloqueadas até configurar <code>MASTER_ADMIN_CODE</code>.
             {% endif %}
         </span>
     </div>
@@ -116,7 +114,7 @@
         {{ csrf_input()|safe }}
         <div class="grid">
             <div><label>Nome completo</label><input type="text" name="full_name" required></div>
-            <div><label>Usuario</label><input type="text" name="username" required></div>
+            <div><label>Usuário</label><input type="text" name="username" required></div>
             <div>
                 <label>E-mail corporativo</label>
                 <input type="email" name="email" placeholder="nome@empresa.com.br" required>
@@ -125,24 +123,23 @@
             <div><label>Senha</label><input type="password" name="password" minlength="12" autocomplete="new-password" required></div>
         </div>
         <div class="grid-3 section-spacer">
-            <div><label>Perfil</label><select name="profile"><option value="operador">Operador</option><option value="rh">RH</option></select></div>
-            <div><label>Administrador</label><select name="is_admin"><option value="0">Nao</option><option value="1">Sim</option></select></div>
-            <div><label>Pode visualizar</label><select name="can_view"><option value="1">Sim</option><option value="0">Nao</option></select></div>
+            <div><label>Perfil</label><select name="profile"><option value="operador">Operador</option></select></div>
+            <div><label>Administrador</label><select name="is_admin"><option value="0">Não</option><option value="1">Sim</option></select></div>
+            <div><label>Pode visualizar</label><select name="can_view"><option value="1">Sim</option><option value="0">Não</option></select></div>
         </div>
         <div class="grid-3 section-spacer">
-            <div><label>Pode criar</label><select name="can_create"><option value="0">Nao</option><option value="1">Sim</option></select></div>
-            <div><label>Pode editar</label><select name="can_edit"><option value="0">Nao</option><option value="1">Sim</option></select></div>
-            <div><label>Pode excluir</label><select name="can_delete"><option value="0">Nao</option><option value="1">Sim</option></select></div>
+            <div><label>Pode criar</label><select name="can_create"><option value="0">Não</option><option value="1">Sim</option></select></div>
+            <div><label>Pode editar</label><select name="can_edit"><option value="0">Não</option><option value="1">Sim</option></select></div>
+            <div><label>Pode excluir</label><select name="can_delete"><option value="0">Não</option><option value="1">Sim</option></select></div>
         </div>
         <div class="grid-3 section-spacer">
-            <div><label>Visualizar chamado RH</label><select name="can_view_rh_requests"><option value="0">Nao</option><option value="1">Sim</option></select></div>
             <div class="master-code-field">
-                <label>Codigo master</label>
-                <input type="password" name="master_admin_code" autocomplete="off" placeholder="Obrigatorio para administrador">
-                <div class="field-hint">O codigo fica somente no <code>.env</code> do servidor.</div>
+                <label>Código master</label>
+                <input type="password" name="master_admin_code" autocomplete="off" placeholder="Obrigatório para administrador">
+                <div class="field-hint">O código fica somente no <code>.env</code> do servidor.</div>
             </div>
         </div>
-        <div class="actions"><button type="submit" class="btn btn-primary">Criar usuario</button></div>
+        <div class="actions"><button type="submit" class="btn btn-primary">Criar usuário</button></div>
     </form>
 </div>
 

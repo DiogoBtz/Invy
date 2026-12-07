@@ -22,7 +22,7 @@
     <form method="post" class="grid">
         {{ csrf_input()|safe }}
         <div><label>Empresa</label><input type="text" name="company_name" required></div>
-        <div><label>Responsavel</label><input type="text" name="contact_name"></div>
+        <div><label>Responsável</label><input type="text" name="contact_name"></div>
         <div><label>E-mail</label><input type="email" name="contact_email"></div>
         <div>
             <label>Status inicial</label>
@@ -41,7 +41,7 @@
             </select>
         </div>
         <div><label>Vence em</label><input type="date" name="expires_at"></div>
-        <div class="field-wide"><label>Observacoes</label><textarea name="notes" rows="2"></textarea></div>
+        <div class="field-wide"><label>Observações</label><textarea name="notes" rows="2"></textarea></div>
         <div class="actions field-wide"><button class="btn btn-primary" type="submit">Criar chave</button></div>
     </form>
 </div>
@@ -61,9 +61,9 @@
             <thead>
                 <tr>
                     <th>Empresa</th>
-                    <th>Licenca</th>
+                    <th>Licença</th>
                     <th>Versao instalada</th>
-                    <th>Atualizacao</th>
+                    <th>Atualização</th>
                     <th>Chave</th>
                     <th>Gerenciar</th>
                 </tr>
@@ -76,7 +76,7 @@
                         <strong>{{ cliente.company_name }}</strong>
                         <span class="table-subline">{{ cliente.contact_name or '-' }}{% if cliente.contact_email %} / {{ cliente.contact_email }}{% endif %}</span>
                     </td>
-                    <td data-label="Licenca">
+                    <td data-label="Licença">
                         <span class="status-pill" data-status="{{ status_atual }}">{{ license_status_label(status_atual) }}</span>
                         <span class="table-subline">{{ license_plan_label(cliente.plan_type) }}</span>
                         <span class="table-subline">Vence: {{ cliente.expires_at.strftime('%d/%m/%Y') if cliente.expires_at else '-' }}</span>
@@ -86,7 +86,7 @@
                         <span class="table-subline">{{ formatar_horario_br(cliente.last_seen_at) if cliente.last_seen_at else 'Sem consulta' }}</span>
                         <span class="table-subline">{{ cliente.last_seen_ip or '-' }}</span>
                     </td>
-                    <td data-label="Atualizacao">
+                    <td data-label="Atualização">
                         {% if cliente.update_version %}
                             <strong>{{ cliente.update_version }}</strong>
                             <span class="table-subline">{{ 'Forcada' if cliente.force_update else 'Liberada' }}</span>
@@ -119,13 +119,13 @@
                                 <div><label>Vence em</label><input type="date" name="expires_at" value="{{ cliente.expires_at.isoformat() if cliente.expires_at else '' }}"></div>
                                 <div><label>Versao liberada</label><input type="text" name="update_version" value="{{ cliente.update_version or '' }}" placeholder="1.0.1"></div>
                                 <div class="field-wide"><label>Link do pacote</label><input type="url" name="update_url" value="{{ cliente.update_url or '' }}" placeholder="https://..."></div>
-                                <div class="field-wide"><label>Notas da atualizacao</label><textarea name="update_notes" rows="2">{{ cliente.update_notes or '' }}</textarea></div>
+                                <div class="field-wide"><label>Notas da atualização</label><textarea name="update_notes" rows="2">{{ cliente.update_notes or '' }}</textarea></div>
                                 <label class="checkbox-line field-wide">
                                     <input type="checkbox" name="force_update" value="1" {% if cliente.force_update %}checked{% endif %}>
                                     Forcar aviso mesmo se a versao parecer igual
                                 </label>
-                                <div class="field-wide"><label>Observacoes internas</label><textarea name="notes" rows="2">{{ cliente.notes or '' }}</textarea></div>
-                                <div class="actions field-wide"><button class="btn btn-secondary" type="submit">Salvar licenca</button></div>
+                                <div class="field-wide"><label>Observações internas</label><textarea name="notes" rows="2">{{ cliente.notes or '' }}</textarea></div>
+                                <div class="actions field-wide"><button class="btn btn-secondary" type="submit">Salvar licença</button></div>
                             </form>
                         </details>
                     </td>

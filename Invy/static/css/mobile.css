@@ -1,0 +1,83 @@
+/* Shared mobile layout. Desktop styles remain in style.css. */
+@media (max-width: 980px) {
+    body.app-body { min-width: 0; }
+    body.app-body .layout { display: block; width: 100%; min-width: 0; }
+    body.app-body .content {
+        width: 100%; max-width: 100%; min-width: 0;
+        margin-left: 0 !important; padding: 70px 16px 28px !important;
+        box-sizing: border-box;
+    }
+    body.app-body .sidebar.sidebar-v2 {
+        position: fixed; inset: 0 auto 0 0; z-index: 115;
+        width: min(320px, 86vw); max-width: 86vw;
+        height: 100dvh; padding-top: 64px; overflow-y: auto;
+        box-sizing: border-box; overscroll-behavior: contain;
+    }
+    body.app-body .sidebar-shell-toggle,
+    body.app-body.sidebar-is-collapsed .sidebar-shell-toggle {
+        position: fixed; left: 14px !important; top: 12px;
+        z-index: 120; width: 44px; height: 44px;
+    }
+    .mobile-menu-backdrop {
+        position: fixed; inset: 0; z-index: 110; border: 0;
+        background: rgba(15, 23, 42, .45); cursor: pointer;
+    }
+    .mobile-menu-backdrop[hidden] { display: none; }
+    body.app-body.mobile-menu-open { overflow: hidden; }
+    body.app-body .workspace-bar,
+    body.app-body .workspace-bar.has-global-search {
+        display: grid !important; grid-template-columns: minmax(0, 1fr) !important;
+        width: 100%; min-width: 0; border-radius: 14px; box-sizing: border-box;
+    }
+    body.app-body .workspace-global-search {
+        display: grid !important; grid-template-columns: minmax(0, 1fr) 82px;
+        min-width: 0; max-width: 100%; width: 100% !important;
+    }
+    body.app-body .workspace-global-search .workspace-global-button {
+        width: 82px !important; max-width: 82px !important; min-width: 0;
+    }
+    body.app-body .workspace-search-field { min-width: 0; }
+    body.app-body .workspace-global-input { width: 100%; min-width: 0; }
+    body.app-body .workspace-bar.has-global-search .workspace-global-search .workspace-search-field > input.workspace-global-input {
+        font-size: 16px !important;
+    }
+    body.app-body .workspace-user { flex-wrap: wrap; }
+    body.app-body .workspace-user span { white-space: normal; overflow-wrap: anywhere; }
+    body.app-body .panel, body.app-body .form-block,
+    body.app-body .form-section, body.app-body .dashboard-grid > * {
+        min-width: 0; max-width: 100%; box-sizing: border-box;
+    }
+    body.app-body .table-wrap {
+        width: 100%; max-width: 100%; min-width: 0;
+        overflow-x: auto; overscroll-behavior-x: contain;
+    }
+    body.app-body input, body.app-body select, body.app-body textarea {
+        max-width: 100%; box-sizing: border-box; font-size: 16px;
+    }
+}
+
+@media (max-width: 600px) {
+    body.app-body .content { padding-left: 12px !important; padding-right: 12px !important; }
+    body.app-body .stats, body.app-body .grid, body.app-body .grid-2,
+    body.app-body .grid-3, body.app-body .dashboard-grid,
+    body.app-body .report-insight-grid, body.app-body .report-export-grid,
+    body.app-body .inventory-filter-form .search-box {
+        grid-template-columns: minmax(0, 1fr) !important; min-width: 0;
+    }
+    body.app-body .topbar {
+        display: grid; grid-template-columns: minmax(0, 1fr) !important;
+        gap: 14px; padding: 16px;
+    }
+    body.app-body .topbar h1 { font-size: 26px; overflow-wrap: anywhere; }
+    body.app-body .actions, body.app-body .page-actions,
+    body.app-body .dashboard-actions, body.app-body .form-actions {
+        display: flex; flex-wrap: wrap; gap: 8px; min-width: 0;
+    }
+    body.app-body .actions > *, body.app-body .page-actions > *,
+    body.app-body .dashboard-actions > *, body.app-body .form-actions > * {
+        max-width: 100%; box-sizing: border-box;
+    }
+    body.app-body button, body.app-body .btn,
+    body.app-body input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    body.app-body select { min-height: 44px; }
+}

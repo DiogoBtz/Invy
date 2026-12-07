@@ -2,14 +2,20 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+{% include "partials/_rfm_favicon.html" %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ page_title or ((brand.name|default('Invy')) ~ ' - ' ~ (brand.product|default('Inventario de TI'))) }}</title>
+    {% set rfm_titles = {'dashboard':'Dashboard','lista':'Equipamentos','cadastro':'Equipamentos','buscar':'Consulta','historico':'Histórico','colaboradores':'Colaboradores','former_collaborators':'Antigos colaboradores','usuarios':'Acessos','logs':'Auditoria','relatorios':'Relatórios','qualidade':'Qualidade','microsoft365':'Microsoft 365','notas_fiscais':'Notas fiscais'} %}
+    <title>{{ rfm_titles.get(active_page|default(''), 'Invy') }} | {{ 'Invy' if active_page|default('') in rfm_titles else 'RFM' }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/rfm-tokens.css', v='rfm-unified-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='workspace-search-clean-20260825') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css', v='20261009-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/scope-system.css', v='rfm-xmas-20261207') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/rfm-applications.css', v='rfm-unified-1') }}">
 </head>
 
 <body
-    class="{% if hide_layout %}login-page-body{% else %}app-body page-{{ active_page|default('app') }}{% endif %}"
+    class="{% if hide_layout %}login-page-body{% else %}app-body rfm-app page-{{ active_page|default('app') }}{% endif %}"
     style="--app-brand-accent: {{ brand.accent|default('#2563eb') }}; --app-brand-accent-alt: {{ brand.accent_alt|default('#14b8a6') }};"
 >
     {% include "_flash_messages.html" %}
@@ -48,7 +54,13 @@
         </div>
     {% endif %}
 
-    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+    {% if not hide_layout %}
+    <script src="{{ url_for('static', filename='js/seasonal-hat.js', v='rfm-xmas-20261207') }}" defer></script>
+    {% endif %}
+    <script src="{{ url_for('static', filename='js/app.js', v='rfm-unified-1') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/rfm-ecosystem.js', v='rfm-unified-1') }}" defer></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/rich_search.css', v='20261103-1') }}">
+    <script src="{{ url_for('static', filename='js/rich_search.js', v='20261103-1') }}" defer></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

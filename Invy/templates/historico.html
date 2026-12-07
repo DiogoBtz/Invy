@@ -1,11 +1,11 @@
-﻿{# Historico: consulta linha do tempo, eventos e responsaveis do equipamento. #}
+{# Historico: consulta linha do tempo, eventos e responsaveis do equipamento. #}
 {% extends "base.html" %}
 {% block content %}
 
 <div class="topbar history-topbar">
     <div>
         <h1>Consulta do equipamento</h1>
-        <div class="subtitle">Pesquise por patrimonio, acessorio, Service Tag Dell, colaborador, pagante ou setor.</div>
+        <div class="subtitle">Pesquise por patrimônio, acessorio, Service Tag Dell, colaborador, pagante ou setor.</div>
     </div>
     {% if equipamento %}
     <div class="page-actions">
@@ -17,8 +17,11 @@
             class="btn btn-outline"
             type="button"
             data-genai-url="{{ url_for('genai_equipamento_json', equipamento_id=equipamento.id) }}"
-        >Mostrar IA usada</button>
+        >Mostrar IAs instaladas</button>
         <a class="btn btn-secondary" href="{{ url_for('equipamentos') }}">Ver inventário</a>
+        {% if scope_asset_url is defined and scope_asset_url(equipamento.id) %}
+        <a class="btn btn-secondary" href="{{ scope_asset_url(equipamento.id) }}" target="_blank" rel="noopener noreferrer">Chamados no Scope</a>
+        {% endif %}
     </div>
     {% endif %}
 </div>
@@ -31,7 +34,7 @@
                 <circle cx="11" cy="11" r="6"></circle>
                 <path d="m16 16 4 4"></path>
             </svg>
-            <input type="text" name="busca" placeholder="Patrimonio, acessório, Service Tag Dell, colaborador, pagante, setor..." value="{{ busca }}">
+            <input type="text" name="busca" placeholder="Patrimônio, acessório, Service Tag Dell, colaborador, pagante, setor..." value="{{ busca }}">
         </div>
 
         <select name="tipo_evento" aria-label="Tipo de evento">
@@ -71,7 +74,7 @@
                 <tr>
                     <th>Usuário final</th>
                     <th>Setor/Função</th>
-                    <th>Patrimonio</th>
+                    <th>Patrimônio</th>
                     <th>Service Tag Dell</th>
                     <th>Modelo / Equipamento</th>
                     <th>Status</th>
@@ -85,7 +88,7 @@
                 <tr>
                     <td data-label="Usuário final">{{ eq.usuario_final or '-' }}</td>
                     <td data-label="Setor/Função">{{ eq.setor_usuario or '-' }}</td>
-                    <td data-label="Patrimonio"><span class="asset-code">{{ eq.patrimonio or '-' }}</span></td>
+                    <td data-label="Patrimônio"><span class="asset-code">{{ eq.patrimonio or '-' }}</span></td>
                     <td data-label="Service Tag Dell"><span class="service-code">{{ eq.service_tag or '-' }}</span></td>
                     <td data-label="Modelo / Equipamento">{{ eq.nome_equipamento_rfm }}</td>
                     <td data-label="Status"><span class="status-pill" data-status="{{ eq.status_equipamento|lower }}">{{ eq.status_equipamento }}</span></td>
@@ -119,7 +122,7 @@
     <div class="acronis-hero acronis-hero-compact genai-hero">
         <div class="acronis-hero-copy">
             <span class="acronis-kicker">Acronis GenAI Protection</span>
-            <h2>IA usada na maquina</h2>
+            <h2>Aplicativos de IA instalados</h2>
             <p>{{ equipamento.patrimonio or equipamento.nome_equipamento_rfm or 'Consulta da maquina' }}</p>
         </div>
         <div class="acronis-brand-card">
@@ -130,9 +133,9 @@
 
     <div class="acronis-metric-grid acronis-metric-grid-compact genai-metric-grid">
         <div class="acronis-metric">
-            <span>IAs detectadas</span>
+            <span>IAs instaladas</span>
             <strong id="genai-total">-</strong>
-            <small>Apps encontrados</small>
+            <small>Instalacao não comprova uso</small>
         </div>
         <div class="acronis-metric">
             <span>GenAI Protection</span>
@@ -155,7 +158,7 @@
     <div class="acronis-table-head section-spacer">
         <div>
             <span class="acronis-kicker">GenAI Protection</span>
-            <h3>Aplicativos de IA detectados</h3>
+            <h3>Aplicativos de IA no inventário</h3>
         </div>
     </div>
     <div id="genai-table-wrap" class="table-wrap acronis-table-wrap" style="display:none;">
@@ -189,7 +192,7 @@
     <div class="history-panel-head">
         <div>
             <div class="section-title">Resumo atual</div>
-            <div class="section-note">Dados vivos do cadastro selecionado.</div>
+            <div class="section-note">Dados atuais do cadastro selecionado.</div>
         </div>
         {% set garantia_atual = warranty_status(equipamento) %}
         <div class="history-summary-badges">
@@ -200,26 +203,26 @@
 
     {% set grupos_resumo = [
         {
-            'titulo': 'Identificacao',
+            'titulo': 'Identificação',
             'itens': [
-                ('Patrimonio', equipamento.patrimonio),
+                ('Patrimônio', equipamento.patrimonio),
                 ('Service Tag Dell', equipamento.service_tag),
                 ('Tipo', equipamento.tipo_equipamento),
                 ('Modelo / equipamento', equipamento.nome_equipamento_rfm),
-                ('Patrimonio da fonte', equipamento.numero_acessorio),
-                ('Patrimonio do monitor', equipamento.monitor_patrimonio)
+                ('Patrimônio da fonte', equipamento.numero_acessorio),
+                ('Patrimônio do monitor', equipamento.monitor_patrimonio)
             ]
         },
         {
             'titulo': 'Colaborador',
             'itens': [
-                ('Usuario atual', equipamento.usuario_final),
+                ('Usuário atual', equipamento.usuario_final),
                 ('E-mail', equipamento.email_colaborador),
                 ('CPF', mascarar_cpf(equipamento.cpf_colaborador)),
                 ('Empresa', equipamento.empresa_colaborador),
-                ('Setor/Funcao', equipamento.setor_usuario),
+                ('Setor/Função', equipamento.setor_usuario),
                 ('Departamento', equipamento.departamento),
-                ('Localizacao', equipamento.localizacao)
+                ('Localização', equipamento.localizacao)
             ]
         },
         {
@@ -236,9 +239,9 @@
         {
             'titulo': 'Suporte',
             'itens': [
-                ('Ultimo servico', equipamento.servico_realizado),
+                ('Último serviço', equipamento.servico_realizado),
                 ('Item/software alterado', equipamento.peca_trocada),
-                ('Descricao do ultimo servico', equipamento.descricao_servico)
+                ('Descrição do último serviço', equipamento.descricao_servico)
             ]
         }
     ] %}
@@ -291,11 +294,11 @@
                 <span class="badge">{% if dono.atual %}Atual{% else %}Anterior{% endif %}</span>
             </div>
 
-            {% set owner_meta = [dono.empresa, dono.setor, dono.departamento, dono.localizacao] %}
+            {% set owner_meta = [('Empresa', dono.empresa), ('Setor', dono.setor), ('Departamento', dono.departamento), ('Localização', dono.localizacao)] %}
             {% if dono.empresa or dono.setor or dono.departamento or dono.localizacao %}
             <div class="owner-meta">
-                {% for value in owner_meta if value %}
-                <span>{{ value }}</span>
+                {% for label, value in owner_meta if value %}
+                <span><small>{{ label }}</small>{{ value }}</span>
                 {% endfor %}
             </div>
             {% endif %}

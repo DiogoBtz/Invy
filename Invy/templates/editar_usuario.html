@@ -6,8 +6,8 @@
 
 <div class="topbar">
     <div>
-        <h1>Editar Usuario</h1>
-        <div class="subtitle">Atualize acesso, contexto do colaborador e permissoes</div>
+        <h1>Editar Usuário</h1>
+        <div class="subtitle">Atualize acesso, contexto do colaborador e permissões</div>
     </div>
     <a class="btn btn-outline" href="{{ url_for('usuarios') }}">Voltar</a>
 </div>
@@ -17,9 +17,9 @@
     <div class="security-callout">
         <strong>Promocao para administrador</strong>
         <span>
-            Para promover este usuario, informe o codigo master do servidor.
+            Para promover este usuário, informe o código master do servidor.
             {% if not master_admin_code_configurado %}
-            Novas contas master estao bloqueadas ate configurar <code>MASTER_ADMIN_CODE</code>.
+            Novas contas master estao bloqueadas até configurar <code>MASTER_ADMIN_CODE</code>.
             {% endif %}
         </span>
     </div>
@@ -29,13 +29,17 @@
         {{ csrf_input()|safe }}
         <div class="grid">
             <div><label>Nome completo</label><input type="text" name="full_name" value="{{ usuario.full_name }}" required></div>
-            <div><label>Usuario</label><input type="text" name="username" value="{{ usuario.username }}" required></div>
+            <div><label>Usuário</label><input type="text" name="username" value="{{ usuario.username }}" required></div>
             <div>
                 <label>E-mail corporativo</label>
                 <input type="email" name="email" value="{{ usuario.email or '' }}" required>
                 <div class="field-hint">Politica atual: {{ email_policy_label or 'qualquer e-mail valido' }}.</div>
             </div>
-            <div><label>Nova senha</label><input type="password" name="new_password" minlength="12" autocomplete="new-password" placeholder="Deixe em branco para manter"></div>
+            <div>
+                <label>Nova senha</label>
+                <input type="password" name="new_password" minlength="12" autocomplete="new-password" placeholder="Deixe em branco para manter" aria-describedby="password-policy-hint">
+                <div class="field-hint" id="password-policy-hint">Para trocar pela tela, use pelo menos 12 caracteres, incluindo letras e números. Deixe em branco para manter a senha atual.</div>
+            </div>
         </div>
 
         <div class="grid-3 section-spacer">
@@ -44,28 +48,27 @@
                 <select name="profile">
                     <option value="operador" {% if profile_value == 'operador' %}selected{% endif %}>Colaborador</option>
                     <option value="admin" {% if profile_value == 'admin' %}selected{% endif %}>Administrador</option>
-                    <option value="rh" {% if profile_value == 'rh' %}selected{% endif %}>RH interno</option>
+                    {% if usuario.is_rh %}<option value="rh" selected>Acesso restrito</option>{% endif %}
                 </select>
                 <div class="field-hint">Use administrador apenas para contas que gerenciam o sistema.</div>
             </div>
             <div><label>Status</label><select name="active"><option value="1" {% if usuario.active %}selected{% endif %}>Ativo</option><option value="0" {% if not usuario.active %}selected{% endif %}>Inativo</option></select></div>
             {% if not usuario.is_admin %}
             <div class="master-code-field">
-                <label>Codigo master</label>
-                <input type="password" name="master_admin_code" autocomplete="off" placeholder="Obrigatorio para perfil administrador">
-                <div class="field-hint">O codigo fica somente no <code>.env</code> do servidor.</div>
+                <label>Código master</label>
+                <input type="password" name="master_admin_code" autocomplete="off" placeholder="Obrigatório para perfil administrador">
+                <div class="field-hint">O código fica somente no <code>.env</code> do servidor.</div>
             </div>
             {% endif %}
         </div>
 
         <div class="grid-3 section-spacer">
-            <div><label>Pode visualizar inventario</label><select name="can_view"><option value="1" {% if usuario.can_view %}selected{% endif %}>Sim</option><option value="0" {% if not usuario.can_view %}selected{% endif %}>Nao</option></select></div>
-            <div><label>Pode criar inventario</label><select name="can_create"><option value="1" {% if usuario.can_create %}selected{% endif %}>Sim</option><option value="0" {% if not usuario.can_create %}selected{% endif %}>Nao</option></select></div>
-            <div><label>Pode editar inventario</label><select name="can_edit"><option value="1" {% if usuario.can_edit %}selected{% endif %}>Sim</option><option value="0" {% if not usuario.can_edit %}selected{% endif %}>Nao</option></select></div>
+            <div><label>Pode visualizar inventário</label><select name="can_view"><option value="1" {% if usuario.can_view %}selected{% endif %}>Sim</option><option value="0" {% if not usuario.can_view %}selected{% endif %}>Não</option></select></div>
+            <div><label>Pode criar inventário</label><select name="can_create"><option value="1" {% if usuario.can_create %}selected{% endif %}>Sim</option><option value="0" {% if not usuario.can_create %}selected{% endif %}>Não</option></select></div>
+            <div><label>Pode editar inventário</label><select name="can_edit"><option value="1" {% if usuario.can_edit %}selected{% endif %}>Sim</option><option value="0" {% if not usuario.can_edit %}selected{% endif %}>Não</option></select></div>
         </div>
         <div class="grid-3 section-spacer">
-            <div><label>Pode excluir inventario</label><select name="can_delete"><option value="1" {% if usuario.can_delete %}selected{% endif %}>Sim</option><option value="0" {% if not usuario.can_delete %}selected{% endif %}>Nao</option></select></div>
-            <div><label>Visualizar chamado RH</label><select name="can_view_rh_requests"><option value="1" {% if usuario.can_view_rh_requests %}selected{% endif %}>Sim</option><option value="0" {% if not usuario.can_view_rh_requests %}selected{% endif %}>Nao</option></select></div>
+            <div><label>Pode excluir inventário</label><select name="can_delete"><option value="1" {% if usuario.can_delete %}selected{% endif %}>Sim</option><option value="0" {% if not usuario.can_delete %}selected{% endif %}>Não</option></select></div>
         </div>
 
         <div class="grid-3 section-spacer">
@@ -82,7 +85,7 @@
             <div>
                 <label>Local de trabalho</label>
                 <select name="work_location_type">
-                    <option value="" {% if not usuario.work_location_type %}selected{% endif %}>Nao informado</option>
+                    <option value="" {% if not usuario.work_location_type %}selected{% endif %}>Não informado</option>
                     <option value="sede" {% if usuario.work_location_type == 'sede' %}selected{% endif %}>Sede</option>
                     <option value="obra" {% if usuario.work_location_type == 'obra' %}selected{% endif %}>Obra</option>
                 </select>
@@ -104,7 +107,7 @@
         <div class="table-wrap">
             <table>
                 <thead>
-                    <tr><th>Patrimonio</th><th>Modelo</th><th>Status</th><th>Local</th></tr>
+                    <tr><th>Patrimônio</th><th>Modelo</th><th>Status</th><th>Local</th></tr>
                 </thead>
                 <tbody>
                     {% for equipamento in equipamentos_usuario %}
@@ -115,7 +118,7 @@
                         <td>{{ equipamento.localizacao or '-' }}</td>
                     </tr>
                     {% else %}
-                    <tr><td colspan="4">Nenhum equipamento encontrado para este usuario.</td></tr>
+                    <tr><td colspan="4">Nenhum equipamento encontrado para este usuário.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
@@ -124,11 +127,11 @@
 </div>
 
 <div class="panel section-spacer">
-    <div class="section-title">Historico administrativo</div>
+    <div class="section-title">Histórico administrativo</div>
     <div class="table-wrap">
         <table>
             <thead>
-                <tr><th>Quando</th><th>Usuario</th><th>Acao</th><th>Detalhes</th></tr>
+                <tr><th>Quando</th><th>Usuário</th><th>Ação</th><th>Detalhes</th></tr>
             </thead>
             <tbody>
                 {% for item in historico_usuario %}
@@ -139,7 +142,7 @@
                     <td>{{ item.details or '-' }}</td>
                 </tr>
                 {% else %}
-                <tr><td colspan="4">Sem historico administrativo para este usuario.</td></tr>
+                <tr><td colspan="4">Sem histórico administrativo para este usuário.</td></tr>
                 {% endfor %}
             </tbody>
         </table>

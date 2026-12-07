@@ -1,4 +1,4 @@
-﻿{# Busca rapida: retorna correspondencia exata e ate 12 resultados relacionados. #}
+{# Busca rapida: retorna correspondencia exata e ate 12 resultados relacionados. #}
 {% extends "base.html" %}
 {% from "macros/equipment.html" import result_card with context %}
 
@@ -7,10 +7,10 @@
 <div class="topbar">
     <div>
         <h1>Consulta de equipamento</h1>
-        <div class="subtitle">Localize uma maquina pelo patrimonio, Service Tag, usuario, pagante ou setor.</div>
+        <div class="subtitle">Localize uma maquina pelo patrimônio, Service Tag, usuário, pagante ou setor.</div>
     </div>
     <div class="page-actions">
-        <a class="btn btn-secondary" href="{{ url_for('equipamentos') }}">Abrir Inventario</a>
+        <a class="btn btn-secondary" href="{{ url_for('equipamentos') }}">Abrir Inventário</a>
     </div>
 </div>
 
@@ -20,7 +20,7 @@
         <input
             type="text"
             name="busca"
-            placeholder="Digite a Patrimonio, Service Tag Dell, acessorio, usuario, pagante, departamento, setor/funcao ou peca"
+            placeholder="Digite a Patrimônio, Service Tag Dell, acessorio, usuário, pagante, departamento, setor/função ou peca"
             value="{{ busca }}"
             autofocus
         >
@@ -31,7 +31,7 @@
     </form>
 
     <div class="muted">
-        A consulta mostra ate 12 resultados relacionados. Para filtros por status, departamento, setor/funcao, datas e ordenacao, use o Inventario.
+        A consulta mostra até 12 resultados relacionados. Para filtros por status, departamento, setor/função, datas e ordenacao, use o Inventário.
     </div>
 </div>
 
@@ -48,7 +48,7 @@
 <div class="panel section-spacer invoice-search-panel">
     <div class="section-title">Nota fiscal encontrada</div>
     <div class="result-grid">
-        <div><span>Numero NF</span><strong>{{ nota_fiscal_resultado.numero }}</strong></div>
+        <div><span>Número NF</span><strong>{{ nota_fiscal_resultado.numero }}</strong></div>
         <div><span>Equipamentos vinculados</span><strong>{{ nota_fiscal_resultado.total_equipamentos_vinculados }}</strong></div>
         <div><span>Anexo</span><strong>{{ 'Sim' if nota_fiscal_resultado.file_path else 'Nao' }}</strong></div>
     </div>
@@ -76,7 +76,7 @@
 {% elif busca and not resultado_principal %}
 <div class="panel section-spacer">
     <div class="section-title">Nenhum equipamento encontrado</div>
-    <div class="muted">Confira se a Patrimonio ou Nome foi digitada corretamente.</div>
+    <div class="muted">Confira se a Patrimônio ou Nome foi digitada corretamente.</div>
 </div>
 {% endif %}
 

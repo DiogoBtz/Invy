@@ -1,23 +1,12 @@
-﻿{# Dashboard: mostra indicadores, ultimos cadastros e manutencoes recentes. #}
+{# Dashboard: mostra indicadores, ultimos cadastros e manutencoes recentes. #}
 {% extends "base.html" %}
-{% from "macros/rh.html" import rh_request_queue with context %}
+{% from "macros/icons.html" import icon %}
 
 {% block content %}
 
 <div class="topbar">
     <div class="dashboard-title-wrap">
-        {% set dashboard_logo = brand.logo_path|default('', true) %}
-        <span class="dashboard-title-logo-shell" aria-hidden="true">
-            {% if dashboard_logo %}
-            <img
-                class="dashboard-title-logo"
-                src="{{ url_for('static', filename=dashboard_logo) }}"
-                alt=""
-            >
-            {% else %}
-            <span class="dashboard-title-logo-fallback">{{ (brand.name|default('Invy'))[:1]|upper }}</span>
-            {% endif %}
-        </span>
+        <span class="dashboard-heading-icon" aria-hidden="true">{{ icon('dashboard') }}</span>
         <div>
             <h1>Dashboard</h1>
             <div class="subtitle">Visão operacional do inventário da empresa</div>
@@ -25,64 +14,51 @@
     </div>
 </div>
 
-{% if current_user.can_see_rh_requests and cadastros_rh_pendentes %}
-{{ rh_request_queue(
-    cadastros_rh_pendentes,
-    heading='Cadastros do RH aguardando TI',
-    note='Revise os novos colaboradores e abra a tela certa para vincular patrimonio, lote ou NF.',
-    cta_url=url_for('chamados_rh'),
-    cta_label='Abrir fila completa',
-    compact=True
-) }}
-{% endif %}
+
 
 {# Cartoes resumidos calculados em routes/dashboard.py. #}
-<div class="stats">
-    <a class="stat-box dashboard-stat-link accent-blue" href="{{ url_for('equipamentos', tipo='Notebook', status='Estoque', ordem='rfm') }}">
-        <span class="stat-kicker">Estoque</span>
-        <h3>{{ notebooks_estoque }}</h3>
-        <p>Notebook em estoque</p>
-        <span class="stat-action">Ver lista</span>
+<div class="stats dashboard-stats">
+    <a class="stat-box dashboard-stat-link state-neutral" href="{{ url_for('equipamentos', tipo='Notebook', status='Estoque', ordem='rfm') }}">
+        <div class="stat-heading"><span class="stat-kicker">Estoque</span>{{ icon('stock') }}</div>
+        <h3>{{ notebooks_estoque if notebooks_estoque is number else '—' }}</h3>
+        <p>{{ 'Notebooks em estoque' if notebooks_estoque is number else 'Dados indisponíveis' }}</p>
+        <span class="stat-action">Ver lista {{ icon('chevron') }}</span>
     </a>
-    <a class="stat-box dashboard-stat-link accent-green" href="{{ url_for('equipamentos', tipo='Notebook', status='Em uso', ordem='usuario') }}">
-        <span class="stat-kicker">Operação</span>
-        <h3>{{ notebooks_em_uso }}</h3>
-        <p>Notebook em uso</p>
-        <span class="stat-action">Ver lista</span>
+    <a class="stat-box dashboard-stat-link {{ 'state-info' if notebooks_em_uso is number and notebooks_em_uso > 0 else 'state-neutral' }}" href="{{ url_for('equipamentos', tipo='Notebook', status='Em uso', ordem='usuario') }}">
+        <div class="stat-heading"><span class="stat-kicker">Operação</span>{{ icon('laptop') }}</div>
+        <h3>{{ notebooks_em_uso if notebooks_em_uso is number else '—' }}</h3>
+        <p>{{ 'Notebooks em uso' if notebooks_em_uso is number else 'Dados indisponíveis' }}</p>
+        <span class="stat-action">Ver lista {{ icon('chevron') }}</span>
     </a>
-    <a class="stat-box dashboard-stat-link accent-red" href="{{ url_for('equipamentos', tipo='Notebook', garantia='vencida', ordem='garantia') }}">
-        <span class="stat-kicker">Crítico</span>
-        <h3>{{ garantia_vencida }}</h3>
-        <p>Garantias vencidas</p>
-        <span class="stat-action">Abrir alerta</span>
+    <a class="stat-box dashboard-stat-link {{ 'state-danger' if garantia_vencida is number and garantia_vencida > 0 else 'state-neutral' }}" href="{{ url_for('equipamentos', tipo='Notebook', garantia='vencida', ordem='garantia') }}">
+        <div class="stat-heading"><span class="stat-kicker">{{ 'Crítico' if garantia_vencida is number and garantia_vencida > 0 else 'Garantia' }}</span>{{ icon('warning') }}</div>
+        <h3>{{ garantia_vencida if garantia_vencida is number else '—' }}</h3>
+        <p>{{ 'Garantias vencidas' if garantia_vencida is number else 'Dados indisponíveis' }}</p>
+        <span class="stat-action">Abrir alerta {{ icon('chevron') }}</span>
     </a>
-    <a class="stat-box dashboard-stat-link accent-amber" href="{{ url_for('equipamentos', tipo='Notebook', garantia='vencendo', ordem='garantia') }}">
-        <span class="stat-kicker">Atenção</span>
-        <h3>{{ garantia_30_dias }}</h3>
-        <p>Garantias a vencer</p>
-        <span class="stat-action">Abrir alerta</span>
+    <a class="stat-box dashboard-stat-link {{ 'state-warning' if garantia_30_dias is number and garantia_30_dias > 0 else 'state-neutral' }}" href="{{ url_for('equipamentos', tipo='Notebook', garantia='vencendo', ordem='garantia') }}">
+        <div class="stat-heading"><span class="stat-kicker">{{ 'Atenção' if garantia_30_dias is number and garantia_30_dias > 0 else 'Garantia' }}</span>{{ icon('calendar') }}</div>
+        <h3>{{ garantia_30_dias if garantia_30_dias is number else '—' }}</h3>
+        <p>{{ 'Garantias a vencer' if garantia_30_dias is number else 'Dados indisponíveis' }}</p>
+        <span class="stat-action">Abrir alerta {{ icon('chevron') }}</span>
     </a>
 </div>
 
 <div class="panel quality-dashboard-panel dashboard-bi-panel">
     <div class="quality-dashboard-head">
         <div>
-            <span class="quality-kicker">Mini BI</span>
-            <div class="section-title">Leitura rapida da operacao</div>
+            <span class="quality-kicker">Visão geral</span>
+            <div class="section-title">Leitura rápida da operação</div>
         </div>
-        <a class="btn btn-secondary" href="{{ url_for('relatorios') }}">Relatorio gerencial</a>
+        <a class="btn btn-secondary" href="{{ url_for('relatorios') }}">Relatório gerencial</a>
     </div>
     <div class="quality-bi-layout">
-        <div class="quality-total-card">
-            <span>Notebooks em uso</span>
-            <strong>{{ notebooks_em_uso }}</strong>
-            <small>{{ notebooks_estoque }} em estoque, {{ garantia_vencida }} com garantia vencida e {{ garantia_30_dias }} vencendo.</small>
-        </div>
         <div class="quality-bar-chart">
+            <p class="chart-scale-note">Barras proporcionais ao maior indicador; os grupos podem se sobrepor.</p>
             {% for item in barras_dashboard %}
             <a class="quality-bar-row severity-{{ item.severidade }}" href="{{ item.url }}">
                 <span>{{ item.titulo }}</span>
-                <div class="quality-bar-track"><i style="width: {{ item.percentual }}%"></i></div>
+                <div class="quality-bar-track" aria-hidden="true"><i style="width: {{ item.percentual }}%"></i></div>
                 <strong>{{ item.total }}</strong>
             </a>
             {% endfor %}
@@ -98,7 +74,7 @@
             <table>
                 <thead>
                     <tr>
-                        <th>Patrimonio</th>
+                        <th>Patrimônio</th>
                         <th>Tipo</th>
                         <th>Modelo / Equipamento</th>
                         <th>Usuário Final</th>
@@ -111,7 +87,7 @@
                 <tbody>
                     {% for eq in ultimos %}
                     <tr>
-                        <td data-label="Patrimonio">
+                        <td data-label="Patrimônio">
                             <a class="equipment-link asset-code" href="{{ url_for('historico_service_tag', equipamento_id=eq.id) }}">{{ eq.patrimonio or '-' }}</a>
                         </td>
                         <td data-label="Tipo">{{ eq.tipo_equipamento }}</td>
@@ -140,19 +116,21 @@
     <aside class="panel dashboard-panel">
         <div class="section-title">Alertas</div>
         <div class="insight-list">
-            <a class="insight-row alert-row alert-link is-critical" href="{{ url_for('equipamentos', tipo='Notebook', garantia='vencida', ordem='garantia') }}">
+            <a class="insight-row alert-row alert-link {{ 'is-critical' if garantia_vencida is number and garantia_vencida > 0 else 'is-neutral' }}" href="{{ url_for('equipamentos', tipo='Notebook', garantia='vencida', ordem='garantia') }}">
                 <span>
                     <b>Garantia vencida</b>
                     <small>Equipamentos para revisar</small>
                 </span>
                 <strong>{{ garantia_vencida }}</strong>
+                {{ icon('chevron') }}
             </a>
-            <a class="insight-row alert-row alert-link is-warning" href="{{ url_for('equipamentos', tipo='Notebook', garantia='vencendo', ordem='garantia') }}">
+            <a class="insight-row alert-row alert-link {{ 'is-warning' if garantia_30_dias is number and garantia_30_dias > 0 else 'is-neutral' }}" href="{{ url_for('equipamentos', tipo='Notebook', garantia='vencendo', ordem='garantia') }}">
                 <span>
                     <b>Vence em breve</b>
                     <small>Planejar renovação ou troca</small>
                 </span>
                 <strong>{{ garantia_30_dias }}</strong>
+                {{ icon('chevron') }}
             </a>
         </div>
 
@@ -164,6 +142,7 @@
                 <span>{{ departamento }}</span>
                 <strong>{{ qtd }}</strong>
                 <i aria-hidden="true"></i>
+                {{ icon('chevron') }}
             </a>
             {% else %}
             <div class="insight-row"><span>Nenhum notebook em uso com departamento</span><strong>0</strong></div>
@@ -178,11 +157,13 @@
                 <span>{{ pagante }}</span>
                 <strong>{{ qtd }}</strong>
                 <i aria-hidden="true"></i>
+                {{ icon('chevron') }}
             </a>
             {% else %}
             <div class="insight-row"><span>Nenhum pagante informado</span><strong>0</strong></div>
             {% endfor %}
         </div>
+    </aside>
 </div>
 
 {% if manutencoes_recentes %}
@@ -192,7 +173,7 @@
         <table>
             <thead>
                 <tr>
-                    <th>Patrimonio</th>
+                    <th>Patrimônio</th>
                     <th>Equipamento</th>
                     <th>Usuário</th>
                     <th>Serviço</th>
@@ -204,7 +185,7 @@
                 {% for item in manutencoes_recentes %}
                 {% set eq = item.equipment %}
                 <tr>
-                    <td data-label="Patrimonio">
+                    <td data-label="Patrimônio">
                         <a class="equipment-link asset-code" href="{{ url_for('historico_service_tag', equipamento_id=item.equipment_id) }}">{{ eq.patrimonio if eq else '-' }}</a>
                     </td>
                     <td data-label="Equipamento">{{ eq.nome_equipamento_rfm if eq else item.service_tag }}</td>

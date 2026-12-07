@@ -1,4 +1,4 @@
-﻿{# Formulario reutilizado para cadastro e edicao de equipamento. #}
+{# Formulario reutilizado para cadastro e edicao de equipamento. #}
 {% extends "base.html" %}
 {% from "macros/forms.html" import input_field, select_field, textarea_field with context %}
 
@@ -20,10 +20,11 @@
     </div>
     <div class="page-actions">
         {% if form_modo == 'editar' and equipamento_id and equipamento.get('service_tag') %}
-        <form class="inline-action-form" method="post" action="{{ url_for('atualizar_garantia_dell', equipamento_id=equipamento_id) }}">
+        <form class="inline-action-form" data-warranty-update method="post" action="{{ url_for('atualizar_garantia_dell', equipamento_id=equipamento_id) }}">
             {{ csrf_input()|safe }}
             <input type="hidden" name="next" value="{{ next_url or url_for('editar_equipamento', equipamento_id=equipamento_id) }}">
             <button type="submit" class="btn btn-secondary">Atualizar garantia Dell</button>
+            <p class="warranty-update-result" data-warranty-result role="status" aria-live="polite" hidden></p>
         </form>
         {% endif %}
         {% if form_modo == 'editar' and equipamento_id %}
@@ -33,7 +34,7 @@
             class="btn btn-outline"
             type="button"
             data-genai-url="{{ url_for('genai_equipamento_json', equipamento_id=equipamento_id) }}"
-        >Mostrar IA usada</button>
+        >Mostrar IAs instaladas</button>
         {% endif %}
         <a class="btn btn-outline" href="{{ url_for('equipamentos') }}">Voltar</a>
     </div>
@@ -43,7 +44,7 @@
         <div class="acronis-hero acronis-hero-compact">
             <div class="acronis-hero-copy">
                 <span class="acronis-kicker">Acronis Cyber Protect</span>
-                <h2>Inventario de software</h2>
+                <h2>Inventário de software</h2>
                 <p>{{ equipamento.get('patrimonio') or equipamento.get('nome_equipamento_rfm') or 'Consulta da maquina' }}</p>
             </div>
             <div class="acronis-brand-card">
@@ -96,7 +97,7 @@
         <div class="acronis-hero acronis-hero-compact genai-hero">
             <div class="acronis-hero-copy">
                 <span class="acronis-kicker">Acronis GenAI Protection</span>
-                <h2>IA usada na maquina</h2>
+                <h2>Aplicativos de IA instalados</h2>
                 <p>{{ equipamento.get('patrimonio') or equipamento.get('nome_equipamento_rfm') or 'Consulta da maquina' }}</p>
             </div>
             <div class="acronis-brand-card">
@@ -107,9 +108,9 @@
 
         <div class="acronis-metric-grid acronis-metric-grid-compact genai-metric-grid">
             <div class="acronis-metric">
-                <span>IAs detectadas</span>
+                <span>IAs instaladas</span>
                 <strong id="genai-total">-</strong>
-                <small>Apps encontrados</small>
+                <small>Instalacao não comprova uso</small>
             </div>
             <div class="acronis-metric">
                 <span>GenAI Protection</span>
@@ -132,7 +133,7 @@
         <div class="acronis-table-head section-spacer">
             <div>
                 <span class="acronis-kicker">GenAI Protection</span>
-                <h3>Aplicativos de IA detectados</h3>
+                <h3>Aplicativos de IA no inventário</h3>
             </div>
         </div>
         <div id="genai-table-wrap" class="table-wrap acronis-table-wrap" style="display:none;">
@@ -182,7 +183,7 @@
             <div class="section-title">Dados principais</div>
             <div class="grid cadastro-main-grid">
                 {{ select_field('tipo_equipamento', 'Tipo', tipos_equipamento, required=True) }}
-                {{ input_field('patrimonio', 'Patrimonio', required=exige_patrimonio, placeholder='Ex: PAT000523') }}
+                {{ input_field('patrimonio', 'Patrimônio', required=exige_patrimonio, placeholder='Ex: PAT000523') }}
                 {{ input_field('service_tag', 'Service Tag Dell', required=exige_service_tag, placeholder='Ex: ABC1234') }}
                 <div class="field-wide">
                     <label for="nome_equipamento_rfm"><span data-item-model-label>Nome / modelo do item cadastrado</span><span class="required-marker" aria-hidden="true">*</span></label>
@@ -240,14 +241,14 @@
                         </small>
                         {% else %}
                         <strong>Sem acessorios vinculados</strong>
-                        <small>Informe o patrimonio da fonte/carregador e do monitor quando eles acompanharem a maquina.</small>
+                        <small>Informe o patrimônio da fonte/carregador e do monitor quando eles acompanharem a maquina.</small>
                         {% endif %}
                     </div>
                 </div>
 
                 <div class="grid-3 section-spacer">
                     <div>
-                        <label for="numero_acessorio">Patrimonio da fonte/carregador</label>
+                        <label for="numero_acessorio">Patrimônio da fonte/carregador</label>
                         <input
                             id="numero_acessorio"
                             name="numero_acessorio"
@@ -255,10 +256,10 @@
                             value="{{ equipamento.get('numero_acessorio', '') }}"
                             placeholder="Ex: PAT000355"
                         >
-                        <div class="field-hint">Informe quando a fonte/carregador tiver patrimonio fisico.</div>
+                        <div class="field-hint">Informe quando a fonte/carregador tiver patrimônio físico.</div>
                     </div>
                     <div>
-                        <label for="monitor_patrimonio">Patrimonio do monitor</label>
+                        <label for="monitor_patrimonio">Patrimônio do monitor</label>
                         <input
                             id="monitor_patrimonio"
                             name="monitor_patrimonio"
@@ -284,7 +285,7 @@
         </details>
 
         <details class="form-section {% if em_estoque %}is-hidden{% endif %}" data-ownership-section {% if inventario_aberto %}open{% endif %}>
-            <summary><span>Uso e responsavel</span></summary>
+            <summary><span>Uso e responsável</span></summary>
             <div class="form-section-body">
                 <div class="grid-3">
                     <div>
@@ -326,7 +327,7 @@
                     <div>
                         <label for="empresa_colaborador">Empresa do colaborador</label>
                         <select id="empresa_colaborador" name="empresa_colaborador" data-collaborator-company-field>
-                            <option value="">Nao informado</option>
+                            <option value="">Não informado</option>
                             {% for empresa in empresas_colaborador %}
                             <option value="{{ empresa }}" {% if equipamento.get('empresa_colaborador') == empresa %}selected{% endif %}>{{ empresa }}</option>
                             {% endfor %}
@@ -378,7 +379,7 @@
                 <div class="service-form-title">Notebook / equipamento principal</div>
                 <div class="grid-2">
                     {{ input_field('pagante', 'Pagante', placeholder='Ex: Empresa, cliente, obra ou centro de custo', classes='billing-edit-field') }}
-                    {{ input_field('nota_fiscal_numero', 'Numero NF', placeholder='Ex: 001450745', classes='billing-edit-field') }}
+                    {{ input_field('nota_fiscal_numero', 'Número NF', placeholder='Ex: 001450745', classes='billing-edit-field') }}
                     <div class="invoice-upload-card invoice-upload-inline full">
                         <label for="nota_fiscal_arquivo">Foto/PDF da NF</label>
                         <input id="nota_fiscal_arquivo" type="file" name="nota_fiscal_arquivo" accept="image/*,.pdf">
@@ -415,7 +416,7 @@
                 <div class="service-form-title section-spacer">Monitor</div>
                 <div class="grid-2">
                     {{ input_field('monitor_pagante', 'Pagante do monitor', placeholder='Ex: Empresa, cliente, obra ou centro de custo', classes='billing-edit-field') }}
-                    {{ input_field('monitor_nota_fiscal_numero', 'Numero NF do monitor', placeholder='Ex: 001450745', classes='billing-edit-field') }}
+                    {{ input_field('monitor_nota_fiscal_numero', 'Número NF do monitor', placeholder='Ex: 001450745', classes='billing-edit-field') }}
                     <div class="invoice-upload-card invoice-upload-inline full">
                         <label for="monitor_nota_fiscal_arquivo">Foto/PDF da NF do monitor</label>
                         <input id="monitor_nota_fiscal_arquivo" type="file" name="monitor_nota_fiscal_arquivo" accept="image/*,.pdf">
@@ -583,14 +584,14 @@
 <div class="panel equipment-delete-panel">
     <div class="delete-panel-main">
         <div class="delete-panel-copy">
-            <span class="danger-kicker">Exclusao restrita</span>
-            <h2>Remover cadastro do inventario</h2>
-            <p>Area visivel somente para usuarios com permissao de exclusao. Use apenas para testes, duplicidades ou cadastros criados por engano.</p>
+            <span class="danger-kicker">Exclusão restrita</span>
+            <h2>Remover cadastro do inventário</h2>
+            <p>Área visível somente para usuários com permissão de exclusão. Use apenas para testes, duplicidades ou cadastros criados por engano.</p>
         </div>
 
         {% if exclusao_equipamento and exclusao_equipamento.bloqueios %}
         <div class="delete-context is-blocked">
-            <strong>Exclusao bloqueada</strong>
+            <strong>Exclusão bloqueada</strong>
             <ul>
                 {% for bloqueio in exclusao_equipamento.bloqueios %}
                 <li>{{ bloqueio }}</li>
@@ -619,4 +620,10 @@
 </div>
 {% endif %}
 
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/warranty-feedback.css', v='20261207-1') }}">
+<script src="{{ url_for('static', filename='js/warranty-feedback.js', v='20261207-1') }}" defer></script>
 {% endblock %}

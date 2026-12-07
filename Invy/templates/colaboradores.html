@@ -1,6 +1,5 @@
 {# Colaboradores: visao operacional de equipamentos por pessoa. #}
 {% extends "base.html" %}
-{% from "macros/rh.html" import rh_request_queue with context %}
 
 {% block content %}
 <div class="topbar">
@@ -9,20 +8,17 @@
         <h1>{{ colaborador_atual.nome }}</h1>
         <div class="subtitle">Responsabilidades, equipamentos e lotes vinculados a este colaborador</div>
         {% else %}
-        {% if current_user.is_rh %}
-        <h1>Portal RH</h1>
-        <div class="subtitle">Abra chamados de novo colaborador, acompanhe o notebook e force a assinatura do termo</div>
-        {% else %}
+
         <h1>Colaboradores</h1>
-        <div class="subtitle">Veja com quem estao notebooks, monitores e acessorios cadastrados no inventario</div>
-        {% endif %}
+        <div class="subtitle">Consulte os dados e equipamentos de um colaborador.</div>
+
         {% endif %}
     </div>
     <div class="page-actions">
         {% if colaborador_atual %}
         <a class="btn btn-primary" href="{{ url_for('colaboradores') }}">Buscar outro</a>
         {% if not current_user.is_rh %}
-        <a class="btn btn-secondary" href="{{ url_for('equipamentos', usuario=colaborador_atual.nome) }}">Inventario do colaborador</a>
+        <a class="btn btn-secondary" href="{{ url_for('equipamentos', usuario=colaborador_atual.nome) }}">Inventário do colaborador</a>
         {% endif %}
         {% else %}
         {% if current_user.can_create_collaborator %}
@@ -44,102 +40,17 @@
         </form>
         {% endif %}
         {% if not current_user.is_rh %}
-        <a class="btn btn-secondary" href="{{ url_for('equipamentos') }}">Inventario</a>
+        <a class="btn btn-secondary" href="{{ url_for('equipamentos') }}">Inventário</a>
         {% endif %}
         {% endif %}
     </div>
 </div>
 
 {% if not colaborador_atual %}
-{% if current_user.is_rh %}
-<div class="stats rh-stats">
-    <div class="stat-box accent-amber"><h3>{{ resumo_rh.abertos or 0 }}</h3><p>Em andamento</p></div>
-    <div class="stat-box accent-blue"><h3>{{ resumo_rh.notebook_pronto or 0 }}</h3><p>Notebook pronto</p></div>
-    <div class="stat-box"><h3>{{ resumo_rh.termo_enviado or 0 }}</h3><p>Termo enviado</p></div>
-    <div class="stat-box accent-green"><h3>{{ resumo_rh.finalizados or 0 }}</h3><p>Finalizados</p></div>
-</div>
-
-<div class="panel rh-portal-panel section-spacer" id="cadastros-rh-pendentes">
-    <div class="rh-portal-head">
-        <div>
-            <span class="rh-kicker">Fluxo RH -> TI</span>
-            <div class="section-title">Chamados de novo colaborador</div>
-            <div class="section-note">O TI separa o notebook; o RH envia o termo e finaliza somente depois da assinatura.</div>
-        </div>
-        <a class="btn btn-primary" href="#novo-colaborador">Novo colaborador</a>
-    </div>
-
-    <div class="rh-workflow-strip section-spacer" aria-label="Fluxo de cadastro do RH">
-        <div class="rh-workflow-step is-active">
-            <span>1</span>
-            <div><strong>Cadastrar</strong><small>RH informa os dados principais.</small></div>
-        </div>
-        <div class="rh-workflow-step is-active">
-            <span>2</span>
-            <div><strong>Separar notebook</strong><small>TI valida dados e prepara o patrimonio.</small></div>
-        </div>
-        <div class="rh-workflow-step">
-            <span>3</span>
-            <div><strong>Termo e retirada</strong><small>RH envia DocuSign e finaliza apos assinatura.</small></div>
-        </div>
-    </div>
-
-    <div class="rh-pending-grid section-spacer">
-        {% for colaborador in cadastros_rh_para_rh %}
-        <article class="rh-pending-card">
-            <div class="rh-pending-card-top">
-                <span class="rh-avatar">{{ (colaborador.display_name or 'R')[:1] }}</span>
-                <span class="status-pill" data-status="{{ colaborador.rh_status_tone or 'conferir' }}">{{ colaborador.rh_status_label or 'Aberto pelo RH' }}</span>
-            </div>
-            <strong>{{ colaborador.display_name }}</strong>
-            <span>{{ colaborador.mail or colaborador.user_principal_name or 'Sem e-mail' }}</span>
-            {% if colaborador.rh_status_note %}
-            <small class="rh-request-note">{{ colaborador.rh_status_note }}</small>
-            {% endif %}
-            <div class="rh-card-meta">
-                <small>{{ colaborador.empresa_colaborador or 'Empresa nao informada' }}</small>
-                <small>{{ colaborador.department or 'Departamento nao informado' }}</small>
-                {% if colaborador.created_at %}<small>Criado em {{ formatar_horario_br(colaborador.created_at) }}</small>{% endif %}
-            </div>
-            <div class="rh-card-actions">
-                <a class="btn btn-outline btn-compact" href="{{ url_for('colaboradores', busca=colaborador.display_name, colaborador=colaborador.display_name) }}">Abrir cadastro</a>
-            </div>
-        </article>
-        {% else %}
-        <div class="rh-empty-state">
-            <strong>Nenhum cadastro aguardando o TI agora.</strong>
-            <span>Os chamados abertos pelo RH aparecem aqui ate o termo ser assinado e finalizado.</span>
-        </div>
-        {% endfor %}
-    </div>
-    {% if resumo_rh.abertos and resumo_rh.abertos > cadastros_rh_para_rh|length %}
-    <div class="rh-limit-note">
-        Mostrando {{ cadastros_rh_para_rh|length }} de {{ resumo_rh.abertos }} cadastro(s) aberto(s). Use a busca para localizar um colaborador especifico.
-    </div>
-    {% endif %}
-</div>
-{% else %}
-<div class="stats">
-    <div class="stat-box"><h3>{{ resumo.colaboradores }}</h3><p>Colaboradores na base</p></div>
-    {% if paginacao and paginacao.ativa %}
-    <div class="stat-box accent-blue"><h3>{{ resumo.colaboradores_exibidos }}</h3><p>Exibidos nesta pagina</p></div>
-    {% endif %}
-</div>
-{% endif %}
-
-{% if current_user.can_see_rh_requests and cadastros_rh_pendentes %}
-{{ rh_request_queue(
-    cadastros_rh_pendentes,
-    heading='Chamados RH para o TI',
-    note='TI valida os dados, separa o notebook e libera o RH para enviar o termo DocuSign.',
-    panel_id='chamados-rh-ti',
-    compact=False
-) }}
-{% endif %}
 
 {% if current_user.can_create_collaborator %}
-<div class="panel" id="novo-colaborador">
-    <div class="section-title">Novo colaborador</div>
+<details class="panel collaborator-create" id="novo-colaborador">
+    <summary>Novo colaborador</summary>
     <form class="equipment-form section-spacer" method="post" action="{{ url_for('criar_colaborador') }}">
         {{ csrf_input()|safe }}
         <div class="grid-3">
@@ -162,7 +73,7 @@
             <div>
                 <label for="novo_empresa_colaborador">Empresa</label>
                 <select id="novo_empresa_colaborador" name="empresa_colaborador">
-                    <option value="">Nao informado</option>
+                    <option value="">Não informado</option>
                     {% for empresa in empresas_colaborador %}
                     <option value="{{ empresa }}">{{ empresa }}</option>
                     {% endfor %}
@@ -186,7 +97,7 @@
                     <span class="toggle-switch" aria-hidden="true"></span>
                     <span>
                         <strong>Colaborador ativo</strong>
-                        <small>Disponivel para receber equipamentos e responsabilidades.</small>
+                        <small>Disponível para receber equipamentos e responsabilidades.</small>
                     </span>
                 </label>
             </div>
@@ -196,8 +107,8 @@
                     <input type="checkbox" name="no_license_confirmed" value="1">
                     <span class="toggle-switch" aria-hidden="true"></span>
                     <span>
-                        <strong>Confirmado sem licenca Microsoft 365</strong>
-                        <small>Use quando a pessoa realmente nao deve ter licenca. Ela nao entra na lista de usuarios sem licenca.</small>
+                        <strong>Confirmado sem licença Microsoft 365</strong>
+                        <small>Use quando a pessoa realmente não deve ter licença. Ela não entra na lista de usuários sem licença.</small>
                     </span>
                 </label>
             </div>
@@ -207,114 +118,56 @@
             <button class="btn btn-primary" type="submit">Cadastrar colaborador</button>
         </div>
     </form>
-</div>
+</details>
 {% endif %}
 
-<div class="panel">
-    <div class="section-title">Buscar colaborador</div>
-    <div class="section-note">
-        {% if graph_status.configured %}
-        Base de colaboradores configurada{% if graph_status.ultimo_sync %}; ultima sincronizacao: {{ formatar_horario_br(graph_status.ultimo_sync) }}{% endif %}.
-        {% else %}
-        Base de colaboradores ainda nao configurada. Preencha MS_GRAPH_TENANT_ID, MS_GRAPH_CLIENT_ID e MS_GRAPH_CLIENT_SECRET no .env.
-        {% endif %}
-    </div>
-    <form method="get" class="section-spacer">
-        <div class="search-box">
-            <input type="text" name="busca" value="{{ busca }}" placeholder="Nome, e-mail, UPN, departamento, setor/função, patrimonio, Service Tag, pagante...">
-        </div>
-        <div class="actions">
-            <button class="btn btn-secondary" type="submit">Buscar</button>
-            <a class="btn btn-outline" href="{{ url_for('colaboradores') }}">Limpar</a>
+<div class="panel collaborator-search-panel">
+    <form method="get" class="collaborator-search-form">
+        <label for="collaborator-search">Buscar colaborador</label>
+        <div class="collaborator-search-controls">
+            <input id="collaborator-search" type="search" name="busca" value="{{ busca }}" placeholder="Digite o nome do colaborador" autocomplete="off" required>
+            <button class="btn btn-primary" type="submit">Buscar</button>
+            {% if busca|default('', true)|trim %}<a class="btn btn-outline" href="{{ url_for('colaboradores') }}">Limpar</a>{% endif %}
         </div>
     </form>
 
+    {% if busca|default('', true)|trim %}
     <div class="table-wrap">
         <table>
-            <thead>
-                <tr>
-                    <th>Colaborador</th>
-                    <th>E-mail</th>
-                    <th>Empresa</th>
-                    <th>CPF</th>
-                    <th>Origem</th>
-                    <th>Status</th>
-                    <th>Departamento</th>
-                    <th>Setor/Função</th>
-                    <th>Licenças 365</th>
-                    <th>Gasto 365</th>
-                    <th>Responsabilidades</th>
-                    <th>Acoes</th>
-                </tr>
-            </thead>
+            <thead><tr><th>Colaborador</th><th>E-mail</th><th>Departamento</th><th>Status</th><th>Ações</th></tr></thead>
             <tbody>
                 {% for item in colaboradores %}
                 <tr>
-                    <td data-label="Colaborador">
-                        <strong>{{ item.nome }}</strong>
-                        {% if item.rh_revisao_pendente %}
-                        <span class="table-subline rh-pending-subline">Chamado RH: {{ item.rh_status_label or 'Aberto pelo RH' }}</span>
-                        {% endif %}
-                    </td>
-                    <td data-label="E-mail">
-                        {{ item.email or '-' }}
-                        {% if item.email_pessoal %}
-                        <span class="table-subline">Pessoal: {{ item.email_pessoal }}</span>
-                        {% endif %}
-                    </td>
-                    <td data-label="Empresa">{{ item.empresa_colaborador or '-' }}</td>
-                    <td data-label="CPF">{{ formatar_cpf(item.cpf) if item.cpf else '-' }}</td>
-                    <td data-label="Origem">{{ item.origem }}</td>
-                    <td data-label="Status">
-                        {% if item.ativo_365 is sameas true %}
-                        <span class="status-pill" data-status="sim">Ativo</span>
-                        {% elif item.ativo_365 is sameas false %}
-                        <span class="status-pill" data-status="nao">Inativo</span>
-                        {% else %}
-                        -
-                        {% endif %}
-                    </td>
+                    <td data-label="Colaborador"><strong>{{ item.nome }}</strong></td>
+                    <td data-label="E-mail">{{ item.email or '-' }}</td>
                     <td data-label="Departamento">{{ item.departamento_365 or '-' }}</td>
-                    <td data-label="Setor/Função">{{ item.cargo_365 or '-' }}</td>
-                    <td data-label="Licenças 365">
-                        <strong>{{ item.m365_license_count or 0 }}</strong>
-                        <span class="table-subline">{{ item.m365_license_names or '-' }}</span>
+                    <td data-label="Status">
+                        {% if item.ativo_365 is sameas true %}<span class="status-pill" data-status="sim">Ativo</span>
+                        {% elif item.ativo_365 is sameas false %}<span class="status-pill" data-status="nao">Inativo</span>
+                        {% else %}-{% endif %}
                     </td>
-                    <td data-label="Gasto 365">
-                        <strong>{{ item.m365_license_total_label or '-' }}</strong>
-                        <span class="table-subline">{{ item.m365_license_value_note or '-' }}</span>
-                    </td>
-                    <td data-label="Responsabilidades">{{ item.total_responsabilidades }} item(ns)</td>
-                    <td data-label="Acoes">
-                        <div class="action-row">
-                            <a class="btn btn-secondary" href="{{ url_for('colaboradores', busca=busca, colaborador=item.chave) }}">Ver detalhes</a>
-                            {% if not current_user.is_rh %}
-                            <a class="btn btn-outline" href="{{ url_for('equipamentos', usuario=item.nome) }}">Inventario</a>
-                            {% endif %}
-                        </div>
-                    </td>
+                    <td data-label="Ações"><a class="btn btn-secondary" href="{{ url_for('colaboradores', busca=busca, colaborador=item.chave) }}">Ver detalhes</a></td>
                 </tr>
-                {% else %}
-                <tr><td colspan="12">Nenhum colaborador encontrado.</td></tr>
-                {% endfor %}
+                {% else %}<tr><td colspan="5">Nenhum colaborador encontrado.</td></tr>{% endfor %}
             </tbody>
         </table>
     </div>
 
     {% if paginacao and paginacao.ativa %}
     <div class="pagination-bar section-spacer">
-        <span>Pagina {{ paginacao.pagina }} de {{ paginacao.total_paginas }}; {{ paginacao.total }} colaborador(es).</span>
+        <span>Página {{ paginacao.pagina }} de {{ paginacao.total_paginas }}; {{ paginacao.total }} colaborador(es).</span>
         <div class="pagination-actions">
             {% if paginacao.tem_anterior %}
-            <a class="btn btn-outline btn-sm" href="{{ url_for('colaboradores', pagina=paginacao.pagina - 1) }}">Anterior</a>
+            <a class="btn btn-outline btn-sm" href="{{ url_for('colaboradores', busca=busca, pagina=paginacao.pagina - 1) }}">Anterior</a>
             {% endif %}
             {% if paginacao.tem_proxima %}
-            <a class="btn btn-secondary btn-sm" href="{{ url_for('colaboradores', pagina=paginacao.pagina + 1) }}">Proxima</a>
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('colaboradores', busca=busca, pagina=paginacao.pagina + 1) }}">Próxima</a>
             {% endif %}
         </div>
     </div>
     {% endif %}
 
+    {% endif %}
 </div>
 {% endif %}
 
@@ -345,7 +198,7 @@
     <div class="form-alert form-alert-atencao section-spacer">
         <strong>Dados dos equipamentos diferentes da base de colaboradores</strong>
         <span>
-            {{ colaborador_atual.vinculos_desalinhados }} vinculo(s) usam nome, e-mail, CPF, empresa, setor/função ou departamento diferente do cadastro oficial deste colaborador.
+            {{ colaborador_atual.vinculos_desalinhados }} vínculo(s) usam nome, e-mail, CPF, empresa, setor/função ou departamento diferente do cadastro oficial deste colaborador.
         </span>
         <form class="inline-action-form section-spacer" method="post" action="{{ url_for('sincronizar_vinculos_colaborador', colaborador_id=colaborador_atual.microsoft365.id) }}">
             {{ csrf_input()|safe }}
@@ -358,7 +211,7 @@
     {% if current_user.can_send_responsibility_term %}
     <div class="collaborator-toolbar">
         {% if current_user.can_edit or current_user.is_admin %}
-        <a class="btn btn-primary" href="#vincular-etiqueta">Vincular Patrimonio</a>
+        <a class="btn btn-primary" href="#vincular-etiqueta">Vincular Patrimônio</a>
         <a class="btn btn-secondary" href="#vincular-lote">Vincular lote</a>
         <a class="btn btn-secondary" href="#vincular-nf">Vincular NF</a>
         <a class="btn btn-secondary" href="#item-sem-nf">Item sem NF</a>
@@ -378,43 +231,7 @@
 
     {% include "partials/_m365_collaborator_license_card.html" %}
 
-    {% if colaborador_atual.criado_pelo_rh and (current_user.can_see_rh_requests or current_user.is_rh) %}
-    <div class="rh-detail-alert section-spacer">
-        <span class="rh-detail-alert-icon" aria-hidden="true">RH</span>
-        <div class="rh-detail-alert-copy">
-            <strong>Chamado de novo colaborador</strong>
-            <span>
-                {{ colaborador_atual.rh_status_label or 'Aberto pelo RH' }}
-                {% if colaborador_atual.rh_status_note %}: {{ colaborador_atual.rh_status_note }}
-                {% elif colaborador_atual.rh_can_finish %}. Termo assinado. O RH pode finalizar o chamado.
-                {% elif colaborador_atual.rh_can_send_term %}. Notebook pronto. O RH pode enviar o termo de responsabilidade.
-                {% elif colaborador_atual.rh_term_sent %}. Termo enviado. Acompanhe a assinatura DocuSign antes de finalizar.
-                {% else %}. O termo fica bloqueado ate o TI marcar Notebook Pronto.
-                {% endif %}
-            </span>
-        </div>
-        <div class="rh-detail-alert-actions">
-            {% if current_user.is_admin or current_user.can_edit %}
-            <a class="btn btn-secondary btn-sm" href="#vincular-etiqueta">Editar e vincular</a>
-            {% endif %}
-            {% if current_user.is_rh and colaborador_atual.rh_can_finish %}
-            <form class="inline-action-form" method="post" action="{{ url_for('atualizar_status_cadastro_rh', colaborador_id=colaborador_atual.microsoft365.id) }}">
-                {{ csrf_input()|safe }}
-                <input type="hidden" name="return_status" value="completed">
-                <input type="hidden" name="rh_status" value="completed">
-                <input type="hidden" name="rh_status_note" value="Termo assinado. Notebook retirado pelo RH.">
-                <button class="btn btn-primary btn-sm" type="submit" data-confirm="Finalizar este chamado RH?">Finalizar chamado</button>
-            </form>
-            {% endif %}
-            {% if current_user.is_admin and colaborador_atual.rh_status not in ['notebook_ready', 'term_sent', 'completed', 'approved', 'canceled'] %}
-            <form class="inline-action-form" method="post" action="{{ url_for('revisar_cadastro_rh', colaborador_id=colaborador_atual.microsoft365.id) }}">
-                {{ csrf_input()|safe }}
-                <button class="btn btn-primary btn-sm" type="submit" data-confirm="Marcar este chamado como Notebook Pronto?">Notebook pronto</button>
-            </form>
-            {% endif %}
-        </div>
-    </div>
-    {% endif %}
+
 
     {% if termos_responsabilidade %}
     <div
@@ -450,7 +267,7 @@
                     <th>CC</th>
                     <th>Documentos</th>
                     <th>Assinado em</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -515,7 +332,7 @@
                         </div>
                     </td>
                     <td data-label="Assinado em" data-term-completed>{{ formatar_horario_br(termo.completed_at) if termo.completed_at else '-' }}</td>
-                    <td data-label="Acoes">
+                    <td data-label="Ações">
                         <div class="term-row-actions">
                             {% set pode_gerenciar_termo = (current_user.can_edit or current_user.is_admin or (current_user.is_rh and (termo.term_type or 'responsibility') == 'responsibility')) %}
                             {% if termo.envelope_id and pode_gerenciar_termo %}
@@ -553,7 +370,6 @@
     {% endif %}
 
     {% if current_user.can_send_responsibility_term %}
-    {% set termo_rh_bloqueado = current_user.is_rh and colaborador_atual.criado_pelo_rh and not colaborador_atual.rh_can_send_term %}
     <details class="panel collaborator-action-card term-action-card term-action-responsibility section-spacer" id="termo-responsabilidade">
         <summary>
             <span class="term-action-icon">TR</span>
@@ -581,20 +397,10 @@
             <strong>Colaborador sem e-mail</strong>
             <span>Informe um e-mail abaixo antes de enviar o termo.</span>
         </div>
-        {% elif termo_rh_bloqueado %}
-        <div class="form-alert form-alert-atencao section-spacer">
-            <strong>Termo bloqueado pelo fluxo</strong>
-            {% if colaborador_atual.rh_term_signed %}
-            <span>O termo ja foi assinado. Finalize o chamado RH para encerrar a retirada do notebook.</span>
-            {% elif colaborador_atual.rh_term_sent %}
-            <span>Ja existe um termo enviado. Acompanhe a assinatura ou use Reenviar no envelope DocuSign.</span>
-            {% else %}
-            <span>O TI precisa marcar este chamado como Notebook Pronto antes do RH enviar o termo de responsabilidade.</span>
-            {% endif %}
-        </div>
+
         {% endif %}
 
-        {% if not termo_rh_bloqueado %}
+
         <form class="equipment-form term-send-form section-spacer" method="post" action="{{ url_for('enviar_termo_responsabilidade_colaborador') }}" enctype="multipart/form-data" data-term-signature-form data-default-x="{{ term_signature_defaults.x }}" data-default-y="{{ term_signature_defaults.y }}">
             {{ csrf_input()|safe }}
             <input type="hidden" name="colaborador_nome" value="{{ colaborador_atual.nome }}">
@@ -641,7 +447,7 @@
                             <div class="grid-3 term-field-grid">
                                 <div>
                                     <label for="termo_cc_email">CC</label>
-                        <input id="termo_cc_email" name="cc_email" type="email" value="" placeholder="copia@empresa.com.br">
+                        <input id="termo_cc_email" name="cc_email" type="email" value="" placeholder="cópia@empresa.com.br">
                                 </div>
                                 <div>
                                     <label for="termo_cc_email_2">CC 2</label>
@@ -711,13 +517,13 @@
                     <div class="term-preview-page" data-term-preview>
                         <span class="term-cpf-marker">CPF</span>
                         <div class="term-preview-line"></div>
-                        <button type="button" class="term-signature-marker" data-term-marker aria-label="Posicao da assinatura">
+                        <button type="button" class="term-signature-marker" data-term-marker aria-label="Posição da assinatura">
                             Assinatura
                         </button>
                     </div>
                     <div class="term-coordinate-grid">
                         <div>
-                            <label for="termo_signature_page">Pagina</label>
+                            <label for="termo_signature_page">Página</label>
                             <input id="termo_signature_page" name="signature_page" type="number" min="1" max="20" value="{{ term_signature_defaults.page }}">
                         </div>
                         <div>
@@ -742,7 +548,7 @@
                 <button class="btn btn-primary" type="submit" name="term_action" value="send" data-confirm="Enviar termo de responsabilidade pelo DocuSign para este colaborador?">Enviar para assinatura</button>
             </div>
         </form>
-        {% endif %}
+
     </details>
 
     {% endif %}
@@ -839,7 +645,7 @@
                             <div class="grid-3 term-field-grid">
                                 <div>
                                     <label for="devolucao_cc_email">CC</label>
-                        <input id="devolucao_cc_email" name="cc_email" type="email" value="" placeholder="copia@empresa.com.br">
+                        <input id="devolucao_cc_email" name="cc_email" type="email" value="" placeholder="cópia@empresa.com.br">
                                 </div>
                                 <div>
                                     <label for="devolucao_cc_email_2">CC 2</label>
@@ -905,13 +711,13 @@
                     <div class="term-preview-page term-preview-page-return" data-term-preview>
                         <span class="term-cpf-marker">CPF</span>
                         <div class="term-preview-line"></div>
-                        <button type="button" class="term-signature-marker" data-term-marker aria-label="Posicao da assinatura">
+                        <button type="button" class="term-signature-marker" data-term-marker aria-label="Posição da assinatura">
                             Assinatura
                         </button>
                     </div>
                     <div class="term-coordinate-grid">
                         <div>
-                            <label for="devolucao_signature_page">Pagina</label>
+                            <label for="devolucao_signature_page">Página</label>
                             <input id="devolucao_signature_page" name="signature_page" type="number" min="1" max="20" value="{{ term_return_signature_defaults.page }}">
                         </div>
                         <div>
@@ -945,11 +751,11 @@
             <thead>
                 <tr>
                     <th>Item</th>
-                    <th>Identificacao</th>
+                    <th>Identificação</th>
                     <th>NF / Pagante</th>
-                    <th>Quantidade</th>
+                    <th class="numeric">Quantidade</th>
                     <th>Status / Observacao</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -959,7 +765,7 @@
                         <strong>{{ eq.tipo_equipamento or '-' }}</strong>
                         <span class="table-subline">{{ eq.nome_equipamento_rfm or eq.nome_acessorio_rfm or '-' }}</span>
                     </td>
-                    <td data-label="Identificacao">
+                    <td data-label="Identificação">
                         <span class="asset-code">{{ eq.patrimonio or '-' }}</span>
                         {% if eq.service_tag %}<br><span class="service-code">{{ eq.service_tag }}</span>{% endif %}
                         {% if eq.numero_acessorio %}<br><span class="service-code">{{ eq.numero_acessorio }}</span>{% endif %}
@@ -983,11 +789,11 @@
                         </span>
                         {% endif %}
                     </td>
-                    <td data-label="Quantidade">1</td>
+                    <td data-label="Quantidade" class="numeric">1</td>
                     <td data-label="Status / Observacao">
                         {{ eq.status_equipamento or '-' }}
                     </td>
-                    <td data-label="Acoes">
+                    <td data-label="Ações">
                         <div class="action-row">
                             {% if not current_user.is_rh %}
                             <a class="btn btn-secondary" href="{{ url_for('editar_equipamento', equipamento_id=eq.id) }}">Editar</a>
@@ -1024,11 +830,11 @@
                         <span class="table-subline">{{ item_nf.descricao if item_nf else (stock_eq.nome_equipamento_rfm if stock_eq else (alocacao.descricao_manual or '-')) }}</span>
                         {% endif %}
                     </td>
-                    <td data-label="Identificacao">
+                    <td data-label="Identificação">
                         {% if stock_eq %}
                         <span class="asset-code">{{ stock_eq.patrimonio or '-' }}</span>
                         {% else %}
-                        Sem patrimonio individual
+                        Sem patrimônio individual
                         {% endif %}
                     </td>
                     <td data-label="NF / Pagante">
@@ -1039,7 +845,7 @@
                         {% endif %}
                         <span class="table-subline">{{ invoice.pagante if invoice and invoice.pagante else (stock_eq.pagante if stock_eq and stock_eq.pagante else '-') }}</span>
                     </td>
-                    <td data-label="Quantidade">
+                    <td data-label="Quantidade" class="numeric">
                         {% if current_user.can_edit or current_user.is_admin %}
                         <input name="quantidade" type="number" min="1" value="{{ alocacao.quantidade }}" form="{{ form_edicao_id }}" required>
                         {% else %}
@@ -1060,7 +866,7 @@
                         <span class="table-subline">{{ alocacao.observacoes }}</span>
                         {% endif %}
                     </td>
-                    <td data-label="Acoes">
+                    <td data-label="Ações">
                         {% if current_user.can_edit or current_user.is_admin %}
                         <div class="action-row">
                             <form id="{{ form_edicao_id }}" class="inline-action-form" method="post" action="{{ url_for('editar_alocacao_colaborador', alocacao_id=alocacao.id) }}">
@@ -1095,7 +901,7 @@
     </div>
 
     <details class="panel collaborator-action-card" id="vincular-etiqueta">
-        <summary>Vincular equipamento com Patrimonio</summary>
+        <summary>Vincular equipamento com Patrimônio</summary>
         <form class="equipment-form section-spacer" method="post" action="{{ url_for('vincular_equipamento_colaborador') }}" data-equipment-link-search-form>
             {{ csrf_input()|safe }}
             <input type="hidden" name="colaborador_nome" value="{{ colaborador_atual.nome }}">
@@ -1103,13 +909,13 @@
             <input id="equipment_id_individual" name="equipment_id" type="hidden" data-equipment-id-input>
             <div class="grid-3">
                 <div class="field-wide">
-                    <label for="codigo_equipamento">Patrimonio / Service Tag</label>
+                    <label for="codigo_equipamento">Patrimônio / Service Tag</label>
                     <div class="equipment-link-search">
                         <input
                             id="codigo_equipamento"
                             name="codigo_equipamento"
                             type="text"
-                            placeholder="Digite o patrimonio, Service Tag ou modelo"
+                            placeholder="Digite o patrimônio, Service Tag ou modelo"
                             autocomplete="off"
                             data-equipment-search-input
                             data-search-url="{{ url_for('buscar_equipamentos_para_vinculo') }}"
@@ -1165,7 +971,7 @@
             </div>
         </form>
         {% else %}
-        <div class="section-note section-spacer">Nenhum lote com saldo disponivel.</div>
+        <div class="section-note section-spacer">Nenhum lote com saldo disponível.</div>
         <div class="actions section-spacer">
             <a class="btn btn-primary" href="{{ url_for('novo_equipamento') }}">Cadastrar lote</a>
         </div>
@@ -1179,7 +985,7 @@
             {{ csrf_input()|safe }}
             <input type="hidden" name="colaborador_nome" value="{{ colaborador_atual.nome }}">
             <input type="hidden" name="colaborador_email" value="{{ colaborador_atual.email }}">
-            <div class="section-note">Selecione ate duas NFs/itens para salvar no mesmo colaborador.</div>
+            <div class="section-note">Selecione até duas NFs/itens para salvar no mesmo colaborador.</div>
             <div class="grid-3 section-spacer">
                 {% for linha in [1, 2] %}
                 <div class="field-wide">
@@ -1211,7 +1017,7 @@
             </div>
         </form>
         {% else %}
-        <div class="section-note section-spacer">Nenhum item de NF com saldo disponivel.</div>
+        <div class="section-note section-spacer">Nenhum item de NF com saldo disponível.</div>
         <div class="actions section-spacer">
             <a class="btn btn-primary" href="{{ url_for('notas_fiscais') }}">Ver notas fiscais</a>
         </div>
@@ -1252,7 +1058,7 @@
             <input type="hidden" name="origem_chave" value="{{ colaborador_atual.chave }}">
             <div class="grid-2">
                 <div class="full">
-                    <label for="destino_m365_id">Novo responsavel cadastrado</label>
+                    <label for="destino_m365_id">Novo responsável cadastrado</label>
                     {% set sugestoes_ids = sugestoes_transferencia|map(attribute='id')|list %}
                     <select id="destino_m365_id" name="destino_m365_id">
                         <option value="">Selecione na base ou preencha manualmente</option>
@@ -1281,13 +1087,13 @@
                     <input id="destino_email_manual" name="destino_email_manual" type="email">
                 </div>
                 <div class="transfer-checks full">
-                    <label><input type="checkbox" name="transferir_equipamentos" value="1" {% if colaborador_atual.equipamentos %}checked{% endif %}> Equipamentos do inventario</label>
+                    <label><input type="checkbox" name="transferir_equipamentos" value="1" {% if colaborador_atual.equipamentos %}checked{% endif %}> Equipamentos do inventário</label>
                     <label><input type="checkbox" name="transferir_alocacoes" value="1" {% if alocacoes_colaborador %}checked{% endif %}> Lotes e itens vinculados</label>
                     <label><input type="checkbox" name="atualizar_dados_365" value="1" checked> Atualizar departamento e setor/função pelo 365</label>
                 </div>
             </div>
             <div class="actions section-spacer">
-                <button class="btn btn-primary" type="submit" data-confirm="Transferir responsabilidades deste colaborador para o novo responsavel?">Transferir responsavel</button>
+                <button class="btn btn-primary" type="submit" data-confirm="Transferir responsabilidades deste colaborador para o novo responsavel?">Transferir responsável</button>
             </div>
         </form>
     </details>
@@ -1317,7 +1123,7 @@
                 <div>
                     <label for="editar_empresa_colaborador">Empresa</label>
                     <select id="editar_empresa_colaborador" name="empresa_colaborador">
-                        <option value="">Nao informado</option>
+                        <option value="">Não informado</option>
                         {% for empresa in empresas_colaborador %}
                         <option value="{{ empresa }}" {% if colaborador_atual.microsoft365.empresa_colaborador == empresa %}selected{% endif %}>{{ empresa }}</option>
                         {% endfor %}
@@ -1341,7 +1147,7 @@
                         <span class="toggle-switch" aria-hidden="true"></span>
                         <span>
                             <strong>Colaborador ativo</strong>
-                            <small>Disponivel para receber equipamentos e responsabilidades.</small>
+                            <small>Disponível para receber equipamentos e responsabilidades.</small>
                         </span>
                     </label>
                 </div>
@@ -1350,8 +1156,8 @@
                         <input type="checkbox" name="no_license_confirmed" value="1" {% if colaborador_atual.microsoft365.no_license_confirmed %}checked{% endif %}>
                         <span class="toggle-switch" aria-hidden="true"></span>
                         <span>
-                            <strong>Confirmado sem licenca Microsoft 365</strong>
-                            <small>Marque quando esta pessoa realmente nao usa licenca. Ela some da lista de usuarios sem licenca.</small>
+                            <strong>Confirmado sem licença Microsoft 365</strong>
+                            <small>Marque quando esta pessoa realmente não usa licença. Ela some da lista de usuários sem licença.</small>
                         </span>
                     </label>
                 </div>
@@ -1369,7 +1175,7 @@
     <details class="panel collaborator-action-card" id="remover-colaborador-legado">
         <summary>Remover colaborador legado</summary>
         <div class="section-note section-spacer">
-            Este nome veio de vinculos antigos do inventario e nao possui cadastro na base de colaboradores. Ao remover, os equipamentos voltam para estoque e os lotes/itens vinculados liberam saldo.
+            Este nome veio de vínculos antigos do inventário e não possui cadastro na base de colaboradores. Ao remover, os equipamentos voltam para estoque e os lotes/itens vinculados liberam saldo.
         </div>
         <form class="inline-action-form section-spacer" method="post" action="{{ url_for('excluir_colaborador_legado') }}">
             {{ csrf_input()|safe }}

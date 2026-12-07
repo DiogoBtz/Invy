@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+{% include "partials/_rfm_favicon.html" %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/rfm-tokens.css', v='rfm-unified-1') }}">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Consulta de Patrimônio · Grupo RFM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/asset_portal.css', v='20261103-2') }}">
+  <script src="{{ url_for('static', filename='js/asset_portal.js', v='20261103-2') }}" defer></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/rich_search.css', v='20261103-1') }}">
+<script src="{{ url_for('static', filename='js/rich_search.js', v='20261103-1') }}" defer></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/scope-system.css', v='rfm-unified-1') }}">
+</head>
+<body class="rfm-app scope-portal" data-asset-id="{{ identifier or '' }}">
+  <header class="topbar"><div class="topbar-inner">
+    <a href="{{ url_for('asset_portal_home') }}" class="brand"><img src="{{ url_for('static',filename='images/invy-logo-horizontal.png') }}" alt="Invy"><span>Grupo RFM<small>Construtora</small></span></a>
+    <div class="header-actions"><div class="it-signature"><svg viewBox="0 0 32 40" fill="none" aria-hidden="true"><path d="M16 3 27 9v12c0 8-5 13-11 17C10 34 5 29 5 21V9L16 3Z" stroke="currentColor" stroke-width="2.3"/><path d="m11 20 4 4 7-9" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><strong>TECNOLOGIA DA INFORMAÇÃO</strong><small>SUPORTE AO SEU TRABALHO</small></div></div><a class="inventory-link" href="/equipamentos">Inventário <span aria-hidden="true">↗</span></a></div>
+  </div></header>
+  <section class="portal-hero" aria-labelledby="portal-heading">
+    <div class="portal-hero-inner">
+      <div class="hero-search">
+        <div class="eyebrow">INVENTÁRIO CORPORATIVO</div>
+        <h1 id="portal-heading">Consulta de <strong>Patrimônio</strong></h1>
+        <p class="hero-description">Consulte os dados do equipamento, a garantia e os aplicativos instalados.</p>
+        <form data-rich-search="portal" id="asset-search" class="search"><label for="asset-number">Buscar equipamento</label><div class="search-row"><input id="asset-number" name="patrimonio" placeholder="Patrimônio, nome, modelo ou Service Tag" value="{{ identifier or '' }}" required maxlength="100" autocomplete="off"><button type="submit">Consultar patrimônio <span aria-hidden="true">→</span></button></div></form>
+      </div>
+      <aside class="portal-context" aria-label="Sobre a consulta">
+        <div class="context-item"><span class="context-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 21V3h14v18M3 21h18M9 7h1m4 0h1M9 11h1m4 0h1M10 21v-5h4v5"/></svg></span><div><h2>Patrimônio corporativo</h2><p>Equipamentos do Grupo RFM, identificados pelo número da plaqueta.</p></div></div>
+        <div class="context-item"><span class="context-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 7v6c0 4-3 7-8 9-5-2-8-5-8-9V7l8-4Z"/><path d="m8 12 3 3 5-6"/></svg></span><div><h2>Acesso autorizado</h2><p>Consulta protegida pelo login e pelas permissões do Invy.</p></div></div>
+        <div class="context-item"><span class="context-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4M7 9h10M7 12h6"/></svg></span><div><h2>Informações centralizadas</h2><p>Cadastro, cobertura de garantia e inventário de aplicativos em uma única consulta.</p></div></div>
+      </aside>
+    </div>
+  </section>
+  <main>
+
+    <div id="feedback" role="status" aria-live="polite">{{ error or '' }}</div>
+    <section id="asset-content" hidden>
+      <div class="asset-heading"><div><div class="eyebrow">PATRIMÔNIO</div><h2 id="asset-title"></h2><p id="asset-model"></p></div><div class="heading-actions"><span class="badge" id="asset-status"></span><button class="secondary" id="refresh" type="button">Atualizar informações</button></div></div>
+      <div class="cards">
+        <article class="card equipment-card"><div class="card-heading"><span class="card-icon" aria-hidden="true">01</span><div><h3>Informações do equipamento</h3><p>Dados do inventário corporativo</p></div></div><dl id="equipment-fields"></dl><div class="card-footer" id="equipment-sync"></div></article>
+        <article class="card"><div class="card-heading"><span class="card-icon" aria-hidden="true">02</span><div><h3>Garantia do notebook</h3><p>Cobertura cadastrada no Invy</p></div></div><div class="status-panel" id="warranty-panel"><span class="badge" id="warranty-status"></span><strong id="warranty-remaining"></strong></div><dl id="warranty-fields"></dl><div class="card-footer" id="warranty-sync"></div></article>
+        <article class="card software-card"><div class="card-heading"><span class="card-icon" aria-hidden="true">03</span><div><h3>Acronis Cyber Protect</h3><p>Aplicativos instalados no equipamento</p></div></div><div class="status-panel"><span class="badge" id="acronis-status">Consultando…</span><p id="acronis-message" role="status"></p></div><dl id="acronis-fields"></dl><div id="software-inventory" hidden><div class="software-toolbar"><label for="software-search">Buscar aplicativo</label><input id="software-search" type="search" placeholder="Nome, versão ou fornecedor"><small id="software-count" role="status"></small></div><div class="software-table-wrap" tabindex="0" role="region" aria-label="Aplicativos instalados"><table class="software-table"><thead><tr><th scope="col">Aplicativo</th><th scope="col">Versão</th><th scope="col">Fornecedor</th><th scope="col">Instalado em</th></tr></thead><tbody id="software-rows"></tbody></table></div></div><div class="card-footer" id="acronis-sync"></div></article>
+      </div>
+      <p class="sync-note" id="checked-at"></p>
+    </section>
+
+  </main>
+</body>
+</html>

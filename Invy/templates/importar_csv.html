@@ -1,4 +1,4 @@
-﻿{# Importacao de planilha: primeiro pre-visualiza, depois confirma somente linhas validas. #}
+{# Importacao de planilha: primeiro pre-visualiza, depois confirma somente linhas validas. #}
 {% extends "base.html" %}
 {% block content %}
 
@@ -47,8 +47,8 @@
                     <th>Linha</th>
                     <th>Data</th>
                     <th>Tipo</th>
-                    <th>Patrimonio</th>
-                    <th>Patrimonio do acessorio</th>
+                    <th>Patrimônio</th>
+                    <th>Patrimônio do acessorio</th>
                     <th>Service Tag Dell</th>
                     <th>Modelo</th>
                     <th>Usuário</th>
@@ -62,8 +62,8 @@
                     <td data-label="Linha">{{ item.linha }}</td>
                     <td data-label="Data">{{ item.dados.data_servico or '-' }}</td>
                     <td data-label="Tipo">{{ item.dados.tipo_equipamento }}</td>
-                    <td data-label="Patrimonio"><span class="asset-code">{{ item.dados.patrimonio }}</span></td>
-                    <td data-label="Patrimonio do acessorio"><span class="asset-code">{{ item.dados.numero_acessorio or '-' }}</span></td>
+                    <td data-label="Patrimônio"><span class="asset-code">{{ item.dados.patrimonio }}</span></td>
+                    <td data-label="Patrimônio do acessorio"><span class="asset-code">{{ item.dados.numero_acessorio or '-' }}</span></td>
                     <td data-label="Service Tag Dell"><span class="service-code">{{ item.dados.service_tag or '-' }}</span></td>
                     <td data-label="Modelo">{{ item.dados.nome_equipamento_rfm }}</td>
                     <td data-label="Usuário">{{ item.dados.usuario_final or '-' }}</td>
@@ -97,8 +97,8 @@
                     <th>Linha</th>
                     <th>Motivo</th>
                     <th>Tipo</th>
-                    <th>Patrimonio</th>
-                    <th>Patrimonio do acessorio</th>
+                    <th>Patrimônio</th>
+                    <th>Patrimônio do acessorio</th>
                     <th>Service Tag Dell</th>
                     <th>Modelo</th>
                 </tr>
@@ -109,8 +109,8 @@
                     <td data-label="Linha">{{ item.linha }}</td>
                     <td data-label="Motivo">{{ item.motivos|join(', ') }}</td>
                     <td data-label="Tipo">{{ item.dados.tipo_equipamento }}</td>
-                    <td data-label="Patrimonio"><span class="asset-code">{{ item.dados.patrimonio or '-' }}</span></td>
-                    <td data-label="Patrimonio do acessorio"><span class="asset-code">{{ item.dados.numero_acessorio or '-' }}</span></td>
+                    <td data-label="Patrimônio"><span class="asset-code">{{ item.dados.patrimonio or '-' }}</span></td>
+                    <td data-label="Patrimônio do acessorio"><span class="asset-code">{{ item.dados.numero_acessorio or '-' }}</span></td>
                     <td data-label="Service Tag Dell"><span class="service-code">{{ item.dados.service_tag or '-' }}</span></td>
                     <td data-label="Modelo">{{ item.dados.nome_equipamento_rfm }}</td>
                 </tr>
@@ -131,8 +131,8 @@
                     <th>Linha</th>
                     <th>Motivo</th>
                     <th>Tipo</th>
-                    <th>Patrimonio</th>
-                    <th>Patrimonio do acessorio</th>
+                    <th>Patrimônio</th>
+                    <th>Patrimônio do acessorio</th>
                     <th>Service Tag Dell</th>
                     <th>Modelo</th>
                 </tr>
@@ -143,8 +143,8 @@
                     <td data-label="Linha">{{ item.linha }}</td>
                     <td data-label="Motivo">{{ item.motivos|join(', ') }}</td>
                     <td data-label="Tipo">{{ item.dados.tipo_equipamento }}</td>
-                    <td data-label="Patrimonio"><span class="asset-code">{{ item.dados.patrimonio or '-' }}</span></td>
-                    <td data-label="Patrimonio do acessorio"><span class="asset-code">{{ item.dados.numero_acessorio or '-' }}</span></td>
+                    <td data-label="Patrimônio"><span class="asset-code">{{ item.dados.patrimonio or '-' }}</span></td>
+                    <td data-label="Patrimônio do acessorio"><span class="asset-code">{{ item.dados.numero_acessorio or '-' }}</span></td>
                     <td data-label="Service Tag Dell"><span class="service-code">{{ item.dados.service_tag or '-' }}</span></td>
                     <td data-label="Modelo">{{ item.dados.nome_equipamento_rfm }}</td>
                 </tr>

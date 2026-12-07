@@ -1,0 +1,6 @@
+body.rfm-app form[data-warranty-update]{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:440px}
+body.rfm-app .warranty-update-result{margin:0;padding:9px 12px;border:1px solid var(--scope-line,#d9dee3);border-left:3px solid var(--scope-info,#39739c);border-radius:5px;background:var(--scope-surface,#fff);color:var(--scope-text,#2d363e);font-size:12px;line-height:1.5;overflow-wrap:anywhere;text-align:left}
+body.rfm-app .warranty-update-result[data-category=success]{border-left-color:var(--scope-success,#34745b)}
+body.rfm-app .warranty-update-result[data-category=error]{border-left-color:var(--scope-danger,#ac3b3b)}
+body.rfm-app .warranty-update-result[data-category=warning]{border-left-color:var(--scope-warning,#a57724)}
+body.rfm-app form[data-warranty-update][aria-busy=true]>button{cursor:progress;opacity:.7}

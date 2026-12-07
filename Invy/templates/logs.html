@@ -1,4 +1,4 @@
-﻿{# Auditoria: filtros e linha do tempo das acoes do sistema. #}
+{# Auditoria: filtros e linha do tempo das acoes do sistema. #}
 {% extends "base.html" %}
 {% block content %}
 
@@ -11,7 +11,7 @@
 
 <div class="stats">
     <div class="stat-box accent-blue"><h3>{{ resumo.total }}</h3><p>Registros exibidos</p></div>
-    <div class="stat-box accent-green"><h3>{{ resumo.estoque }}</h3><p>Devolucoes ao estoque</p></div>
+    <div class="stat-box accent-green"><h3>{{ resumo.estoque }}</h3><p>Devoluções ao estoque</p></div>
     <div class="stat-box accent-amber"><h3>{{ resumo.colaboradores }}</h3><p>Eventos de colaborador</p></div>
     <div class="stat-box"><h3>{{ resumo.equipamentos }}</h3><p>Eventos de equipamento</p></div>
 </div>
@@ -20,10 +20,10 @@
     <form class="audit-filter-form" method="get">
         <div class="field-wide">
             <label for="busca">Busca geral</label>
-            <input id="busca" type="text" name="busca" placeholder="Texto livre, patrimonio, Service Tag, NF, acao..." value="{{ busca }}">
+            <input id="busca" type="text" name="busca" placeholder="Texto livre, patrimônio, Service Tag, NF, ação..." value="{{ busca }}">
         </div>
         <div>
-            <label for="usuario">Usuario do sistema</label>
+            <label for="usuario">Usuário do sistema</label>
             <select id="usuario" name="usuario">
                 <option value="">Todos</option>
                 {% for item in usuarios_auditoria %}
@@ -41,7 +41,7 @@
             </datalist>
         </div>
         <div>
-            <label for="acao">Acao</label>
+            <label for="acao">Ação</label>
             <select id="acao" name="acao">
                 <option value="">Todas</option>
                 {% for item in acoes_auditoria %}
@@ -75,9 +75,9 @@
     {% if filtros_ativos %}
     <div class="active-filter-bar">
         <span>
-            {% if usuario %}Usuario: {{ usuario }}{% endif %}
+            {% if usuario %}Usuário: {{ usuario }}{% endif %}
             {% if pessoa %}{% if usuario %} | {% endif %}Pessoa/equipamento: {{ pessoa }}{% endif %}
-            {% if acao %}{% if usuario or pessoa %} | {% endif %}Acao: {{ acao }}{% endif %}
+            {% if acao %}{% if usuario or pessoa %} | {% endif %}Ação: {{ acao }}{% endif %}
             {% if entidade %}{% if usuario or pessoa or acao %} | {% endif %}Tipo: {{ entidade }}{% endif %}
             {% if busca %}{% if usuario or pessoa or acao or entidade %} | {% endif %}Busca: {{ busca }}{% endif %}
             {% if limite != 150 %}{% if usuario or pessoa or acao or entidade or busca %} | {% endif %}Limite: {{ limite }}{% endif %}
@@ -113,7 +113,7 @@
                             <span class="log-user-avatar" aria-hidden="true">{{ (log.username or '?')[:2]|upper }}</span>
                             <span class="log-user-name">{{ log.username or '-' }}</span>
                         </span>
-                        <span>Patrimonio: <strong>{{ audit_log_rfm_tag(log) }}</strong></span>
+                        <span>Patrimônio: <strong>{{ audit_log_rfm_tag(log) }}</strong></span>
                         {% if log.service_tag %}<span>Service Tag: <strong>{{ log.service_tag }}</strong></span>{% endif %}
                     </div>
                     <p>{{ log.details or 'Sem detalhes registrados.' }}</p>
@@ -127,7 +127,6 @@
                     {% endif %}
                     <div class="audit-event-actions">
                         <a class="btn btn-secondary btn-compact" href="{{ url_for('log_detalhes', log_id=log.id) }}">Abrir detalhes</a>
-                        <a class="btn btn-outline btn-compact" href="{{ url_for('logs', usuario=log.username) }}">Acoes deste usuario</a>
                         {% if audit_log_rfm_tag(log) != '-' %}
                         <a class="btn btn-outline btn-compact" href="{{ url_for('logs', pessoa=audit_log_rfm_tag(log)) }}">Ver este equipamento</a>
                         {% endif %}
@@ -143,9 +142,9 @@
     <div class="panel audit-help-panel">
         <div class="section-title">Como usar</div>
         <div class="audit-help-list">
-            <div><strong>Usuario do sistema</strong><span>Mostra tudo que aquele login fez.</span></div>
-            <div><strong>Colaborador / equipamento</strong><span>Procura no resumo, patrimonio, Service Tag e campos alterados.</span></div>
-            <div><strong>Devolucao ao estoque</strong><span>Eventos em verde indicam equipamento ou saldo liberado.</span></div>
+            <div><strong>Usuário do sistema</strong><span>Mostra tudo que aquele login fez.</span></div>
+            <div><strong>Colaborador / equipamento</strong><span>Procura no resumo, patrimônio, Service Tag e campos alterados.</span></div>
+            <div><strong>Devolução ao estoque</strong><span>Eventos em verde indicam equipamento ou saldo liberado.</span></div>
         </div>
     </div>
 </div>
@@ -157,10 +156,10 @@
             <thead>
                 <tr>
                     <th>Data/Hora</th>
-                    <th>Usuario</th>
-                    <th>Acao</th>
+                    <th>Usuário</th>
+                    <th>Ação</th>
                     <th>Tipo</th>
-                    <th>Patrimonio</th>
+                    <th>Patrimônio</th>
                     <th>Resumo</th>
                     <th>Mais</th>
                 </tr>
@@ -169,10 +168,10 @@
                 {% for log in logs %}
                 <tr>
                     <td data-label="Data/Hora"><span class="log-time">{{ formatar_horario_br(log.created_at) }}</span></td>
-                    <td data-label="Usuario">{{ log.username or '-' }}</td>
-                    <td data-label="Acao"><span class="log-action-pill action-{{ log.action_tone }}">{{ log.action_label }}</span></td>
+                    <td data-label="Usuário">{{ log.username or '-' }}</td>
+                    <td data-label="Ação"><span class="log-action-pill action-{{ log.action_tone }}">{{ log.action_label }}</span></td>
                     <td data-label="Tipo"><span class="log-entity-pill">{{ log.entity_label }}</span></td>
-                    <td data-label="Patrimonio"><span class="asset-code log-asset">{{ audit_log_rfm_tag(log) }}</span></td>
+                    <td data-label="Patrimônio"><span class="asset-code log-asset">{{ audit_log_rfm_tag(log) }}</span></td>
                     <td data-label="Resumo"><span class="log-summary">{{ log.details or '-' }}</span></td>
                     <td data-label="Mais"><a class="btn btn-secondary btn-compact" href="{{ url_for('log_detalhes', log_id=log.id) }}">Detalhes</a></td>
                 </tr>

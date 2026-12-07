@@ -1,0 +1,11 @@
+[data-rich-search] { position: relative; }
+.rich-search-results { position: absolute; top: 100%; left: 0; right: 0; z-index: 100; margin-top: 6px; max-height: 360px; overflow-y: auto; background: #fff; color: #172b42; border: 1px solid #d5e1eb; border-radius: 12px; box-shadow: 0 12px 28px #172b4220; text-align: left; }
+.rich-search-results[hidden] { display: none; }
+.rich-search-results a { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-top: 1px solid #edf1f5; text-decoration: none; color: #172b42; }
+.rich-search-results a:hover, .rich-search-results a:focus { background: #edf7fa; outline: 2px solid #007f80; outline-offset: -2px; }
+.rich-search-results span { font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; color: #64748b; }
+.rich-search-count { padding: 10px 16px; font-size: 12px; color: #64748b; }
+.search[data-rich-search] .rich-search-results { position: relative; top: auto; margin-top: 12px; }
+.workspace-bar:focus-within { position: relative; z-index: 200; overflow: visible; }
+.search-box > [data-rich-search] { flex: 1; min-width: 180px; }
+.search-box > [data-rich-search] > input { width: 100%; box-sizing: border-box; }

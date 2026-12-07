@@ -18,16 +18,16 @@
 
     <div class="license-page-grid">
         <section class="content-card">
-            <div class="section-title">Licenca</div>
+            <div class="section-title">Licença</div>
             {% if resultado.expires_at and resultado.days_remaining is not none and resultado.days_remaining <= 30 %}
                 <div class="license-alert-card {% if resultado.days_remaining < 0 %}danger{% endif %}">
                     <strong>
                         {% if resultado.days_remaining < 0 %}
-                            Licenca vencida
+                            Licença vencida
                         {% elif resultado.days_remaining == 0 %}
-                            Licenca vence hoje
+                            Licença vence hoje
                         {% else %}
-                            Licenca perto do vencimento
+                            Licença perto do vencimento
                         {% endif %}
                     </strong>
                     <p>
@@ -47,11 +47,11 @@
                     <strong>{{ resultado.client_name or brand.client|default('-') }}</strong>
                 </div>
                 <div>
-                    <span>Validacao</span>
+                    <span>Validação</span>
                     <strong>{{ 'Liberada' if resultado.approved else 'Bloqueada' }}</strong>
                 </div>
                 <div>
-                    <span>Validade da licenca</span>
+                    <span>Validade da licença</span>
                     <strong>
                         {% if resultado.expires_at %}
                             {{ resultado.expires_at.strftime('%d/%m/%Y') }}
@@ -69,7 +69,7 @@
                     <strong>{{ resultado.plan_label or '-' }}</strong>
                 </div>
                 <div>
-                    <span>Ultima validacao</span>
+                    <span>Ultima validação</span>
                     <strong>
                         {% if resultado.checked_at %}
                             {{ formatar_horario_br(resultado.checked_at) }}
@@ -79,7 +79,7 @@
                     </strong>
                 </div>
                 <div>
-                    <span>Proxima tentativa</span>
+                    <span>Próxima tentativa</span>
                     <strong>
                         {% if resultado.next_check_at %}
                             {{ formatar_horario_br(resultado.next_check_at) }}
@@ -101,22 +101,22 @@
             </div>
             <div class="license-page-actions">
                 <a class="btn btn-primary" href="{{ url_for('licenca_status', force='1') }}">Validar agora</a>
-                <a class="btn btn-secondary" href="{{ url_for('atualizacao_cliente', force='1') }}">Procurar atualizacao</a>
+                <a class="btn btn-secondary" href="{{ url_for('atualizacao_cliente', force='1') }}">Procurar atualização</a>
             </div>
         </section>
 
         <section class="content-card">
-            <div class="section-title">Atualizacao</div>
+            <div class="section-title">Atualização</div>
             <div class="license-info-list">
                 <div>
                     <span>Status</span>
                     <strong>
                         {% if atualizacao.update_available %}
-                            Disponivel
+                            Disponível
                         {% elif atualizacao.ok %}
                             Atualizado
                         {% else %}
-                            Indisponivel
+                            Indisponível
                         {% endif %}
                     </strong>
                 </div>

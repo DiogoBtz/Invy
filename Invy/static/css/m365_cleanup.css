@@ -1,0 +1,17 @@
+.m365-tools > summary, .m365-financial > summary,
+.m365-product-edit-panel > summary { cursor: pointer; font-weight: 600; }
+.m365-tools[open] > summary, .m365-financial[open] > summary,
+.m365-product-edit-panel[open] > summary { margin-bottom: 16px; }
+.m365-tools .page-actions { justify-content: flex-start; }
+.m365-financial .panel { box-shadow: none; }
+.m365-product-meta { font-size: 12px; }
+.m365-product-meta span { overflow-wrap: anywhere; }
+#saldo-business-standard { scroll-margin-top: 24px; }
+#saldo-business-standard .table-wrap + .section-note { margin-top: 16px; line-height: 1.6; }
+.m365-product-edit-panel .m365-manual-fields { margin-top: 12px; }
+.m365-refresh-button { padding: 6px 10px; font-size: 12px; min-height: 30px; white-space: nowrap; }
+#saldo-business-standard .m365-panel-head { align-items: flex-start; }
+#saldo-business-standard [data-refresh-licenses] { margin-top: -6px; }
+@media (max-width: 640px) {
+    #saldo-business-standard [data-refresh-licenses] { margin-top: 0; }
+}

@@ -1,42 +1,72 @@
 {% extends "base.html" %}
 
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/m365_cleanup.css', v='20261103-3') }}">
 <div class="topbar">
     <div>
         <h1>Microsoft 365</h1>
         <div class="subtitle">Produtos, Preços e Gastos mensais por colaborador</div>
     </div>
     <div class="page-actions">
+        <a class="btn btn-secondary" href="#saldo-business-standard">Ver licenças</a>
         {% if current_user.can_edit or current_user.is_admin %}
-        <form class="inline-action-form" method="post" action="{{ url_for('testar_microsoft365_conexao') }}">
-            {{ csrf_input()|safe }}
-            <button class="btn btn-secondary" type="submit">Testar conexao</button>
-        </form>
+
         <form class="inline-action-form" method="post" action="{{ url_for('sincronizar_microsoft365_admin') }}">
             {{ csrf_input()|safe }}
             <button class="btn btn-primary" type="submit" data-confirm="Sincronizar usuarios, Licenças e produtos agora?">
                 Sincronizar agora
             </button>
         </form>
-        <form class="inline-action-form" method="post" action="{{ url_for('sincronizar_precos_microsoft365_mca_admin') }}">
-            {{ csrf_input()|safe }}
-            <button class="btn btn-secondary" type="submit" data-confirm="Tentar sincronizar precos pelo Price Sheet MCA agora?">
-                Precos MCA
-            </button>
-        </form>
+
         {% endif %}
         <a class="btn btn-outline" href="{{ url_for('relatorio_microsoft365') }}">Baixar Excel</a>
     </div>
 </div>
 
-<div class="stats m365-cost-stats">
+        <section class="panel section-spacer" id="saldo-business-standard">
+            <div class="m365-panel-head">
+                <div class="section-title">Microsoft 365 Business Standard · Saldo por empresa</div>
+                {% if current_user.can_edit or current_user.is_admin %}
+                <form class="inline-action-form" method="post" action="{{ url_for('refresh_m365_available_licenses') }}" data-refresh-licenses>
+                    {{ csrf_input()|safe }}
+                    <button class="btn btn-secondary m365-refresh-button" type="submit" title="Consultar compras e licenças em uso na Microsoft">↻ Atualizar licenças</button>
+                </form>
+                {% endif %}
+            </div>
+            <p class="section-note">Compradas conforme a empresa compradora cadastrada; em uso conforme a empresa dos usuários na Microsoft. Saldo negativo indica diferença no rateio interno. Não indica falta de licença no total do ambiente.</p>
+            {% if standard_company_balances %}
+            <div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Compradas</th><th>Em uso</th><th>Saldo</th></tr></thead><tbody>
+                {% for row in standard_company_balances %}{% if row.company != 'A confirmar' or row.purchased or row.assigned %}
+                <tr><td>{{ row.company }}</td><td>{{ row.purchased }}</td><td>{{ row.assigned }}</td><td style="font-weight:700;{% if row.balance < 0 %}color:#b42318;background:#fff1f0{% endif %}">{{ row.balance }}</td></tr>
+                {% endif %}{% endfor %}
+                <tr><th class="numeric">Total</th><th>{{ standard_company_balances|sum(attribute='purchased') }}</th><th>{{ standard_company_balances|sum(attribute='assigned') }}</th><th>{{ standard_company_balances|sum(attribute='balance') }}</th></tr>
+            </tbody></table></div>
+            <p class="section-note">Consulta Microsoft: {{ standard_checked }} · Atualização a cada 5 minutos. Perfis de cobrança existentes são usados onde o comprador ainda não foi confirmado.</p>
+            {% else %}<p role="alert">Não foi possível consultar o saldo atualizado na Microsoft. Tente novamente em alguns instantes.</p>{% endif %}
+        </section>
+{% if current_user.can_edit or current_user.is_admin %}
+<details class="panel section-spacer m365-tools">
+<summary>Conexão e importação de preços</summary>
+<p class="section-note">O teste verifica o acesso aos usuários, licenças e produtos. A importação MCA exige acesso do aplicativo ao perfil de cobrança Microsoft; sem esse acesso, os preços manuais são mantidos.</p>
+<div class="page-actions">        <form class="inline-action-form" method="post" action="{{ url_for('testar_microsoft365_conexao') }}">
+            {{ csrf_input()|safe }}
+            <button class="btn btn-secondary" type="submit">Testar conexão</button>
+        </form>        <form class="inline-action-form" method="post" action="{{ url_for('sincronizar_precos_microsoft365_mca_admin') }}">
+            {{ csrf_input()|safe }}
+            <button class="btn btn-secondary" type="submit" data-confirm="Tentar sincronizar precos pelo Price Sheet MCA agora?">
+                Importar preços MCA
+            </button>
+        </form></div>
+</details>
+{% endif %}
+<details class="panel section-spacer m365-financial"><summary>Resumo financeiro e custos por empresa</summary><div class="stats m365-cost-stats">
     <div class="stat-box accent-green">
         <h3>{{ cost_dashboard.purchased_total_label }}</h3>
         <p>Total comprado preenchido</p>
     </div>
     <div class="stat-box accent-blue">
         <h3>{{ cost_dashboard.assigned_total_label }}</h3>
-        <p>Gasto em uso por usuarios</p>
+        <p>Gasto em uso por usuários</p>
     </div>
     <div class="stat-box accent-amber">
         <h3>{{ cost_dashboard.unassigned_total_label }}</h3>
@@ -98,7 +128,7 @@
     <div class="m365-products-alert m365-company-unmapped-note section-spacer">
         <strong>
             Fora do mapeamento:
-            {{ cost_dashboard.purchase_unmapped_summary.license_count }} licenca(s)
+            {{ cost_dashboard.purchase_unmapped_summary.license_count }} licença(s)
             | {{ cost_dashboard.purchase_unmapped_summary.total_label }}
         </strong>
         <span>
@@ -113,36 +143,9 @@
     {% endif %}
 </section>
 
-{% if connection_test %}
-<div class="panel section-spacer">
-    <div class="section-title">Teste de conexao</div>
-    <div class="section-note">{{ connection_test.message }}</div>
-    <div class="table-wrap section-spacer">
-        <table>
-            <thead>
-                <tr>
-                    <th>Checagem</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for check in connection_test.checks %}
-                <tr>
-                    <td data-label="Checagem">{{ check.name }}</td>
-                    <td data-label="Status">
-                        <span class="status-pill" data-status="{{ 'sim' if check.ok else 'nao' }}">
-                            {{ 'OK' if check.ok else 'Falhou' }}
-                        </span>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endif %}
+</details>
 
-<div class="panel section-spacer m365-products-panel">
+<div class="panel section-spacer m365-products-panel" id="seus-produtos">
     <form method="post" action="{{ url_for('salvar_precos_microsoft365_manuais_admin') }}">
         {{ csrf_input()|safe }}
         <div class="m365-panel-head">
@@ -157,50 +160,9 @@
             {% endif %}
         </div>
 
-        <div class="m365-products-summary section-spacer">
-            <div>
-                <span>Itens</span>
-                <strong>{{ status.subscribed_skus }}</strong>
-            </div>
-            <div>
-                <span>Compradas</span>
-                <strong>{{ status.license_units_purchased }}</strong>
-            </div>
-            <div>
-                <span>Disponiveis</span>
-                <strong>{{ status.license_units_available }}</strong>
-            </div>
-            <div>
-                <span>Total comprado</span>
-                <strong>{{ cost_dashboard.purchased_total_label }}</strong>
-            </div>
-            <div>
-                <span>Gasto em uso</span>
-                <strong>{{ cost_dashboard.assigned_total_label }}</strong>
-            </div>
-            <div>
-                <span>Valores pendentes</span>
-                <strong>{{ cost_dashboard.missing_price_count }}</strong>
-            </div>
-        </div>
-
-        {% if cost_dashboard.missing_price_rows %}
-        <div class="m365-products-alert section-spacer">
-            <strong>{{ cost_dashboard.missing_price_count }} valor{% if cost_dashboard.missing_price_count != 1 %}es{% endif %} pendente{% if cost_dashboard.missing_price_count != 1 %}s{% endif %}</strong>
-            <span>
-                {% for row in cost_dashboard.missing_price_rows[:3] %}
-                {{ row.name }}{% if not loop.last %}, {% endif %}
-                {% endfor %}
-                {% if cost_dashboard.missing_price_count > 3 %}
-                e mais {{ cost_dashboard.missing_price_count - 3 }}
-                {% endif %}
-            </span>
-        </div>
-        {% endif %}
-
         <div class="m365-product-grid section-spacer">
-            {% for product in admin_center_products %}
-            <article class="m365-product-card {% if product.monthly_unit_price_label == '-' %}is-missing-price{% endif %}">
+            {% for product in admin_center_products if product.sku_part_number == 'O365_BUSINESS_PREMIUM' %}
+            <article id="produto-{{ product.id }}" class="m365-product-card {% if product.monthly_unit_price_label == '-' %}is-missing-price{% endif %}">
                 {% set product_heading = product.custom_name or product.product_display_name or product.display_name or product.sku_part_number or '-' %}
                 {% set product_subtitle = product.product_display_name if product.product_display_name and product.product_display_name != product_heading else None %}
                 <div class="m365-product-head">
@@ -240,9 +202,16 @@
                 </div>
 
                 <div class="m365-license-metrics">
+                    {% set company_balance = standard_card_balances.get(product.id|int) if standard_card_balances else none %}
+                    {% if company_balance %}
+                    <div><span>Em uso · {{ company_balance.company }}</span><strong>{{ company_balance.assigned }}</strong></div>
+                    <div><span>Compradas · {{ company_balance.company }}</span><strong>{{ company_balance.purchased }}</strong></div>
+                    <div {% if company_balance.balance < 0 %}style="background:#fff1f0;color:#b42318"{% endif %}><span>Saldo · {{ company_balance.company }}</span><strong>{{ company_balance.balance }}</strong></div>
+                    {% else %}
                     <div><span>Atribuidas</span><strong>{{ product.assigned_licenses_label or product.product_consumed_units or 0 }}</strong></div>
                     <div><span>Compradas API</span><strong>{{ product.graph_total_licenses or product.total_licenses or 0 }}</strong></div>
                     <div><span>Disponiveis</span><strong>{{ product.allocated_available_units or 0 }}</strong></div>
+                    {% endif %}
                 </div>
 
                 <div class="m365-price-row">
@@ -273,7 +242,7 @@
                     </div>
                 </div>
 
-                <div class="m365-product-edit-panel">
+                <details class="m365-product-edit-panel"><summary>Editar nomes e perfil de cobrança</summary>
                 <div class="m365-manual-fields">
                     <label class="m365-product-name-field" for="subscription_name_{{ product.id }}">
                         <span>Nome do produto no Invy</span>
@@ -282,7 +251,7 @@
                             name="{{ product.custom_name_input_name }}"
                             type="text"
                             value="{{ product.custom_name_input_value }}"
-                            placeholder="Ex.: Matriz, Filial, Descontinuado"
+                            placeholder="Ex.: RFM C, TXAI, DESCONTINUADO"
                             {% if not (current_user.can_edit or current_user.is_admin) %}disabled{% endif %}
                         >
                     </label>
@@ -293,7 +262,7 @@
                             name="{{ product.billing_profile_input_name }}"
                             type="text"
                             value="{{ product.billing_profile_input_value }}"
-                            placeholder="Ex.: Empresa Principal LTDA"
+                            placeholder="Ex.: RFM C LTDA"
                             {% if not (current_user.can_edit or current_user.is_admin) %}disabled{% endif %}
                         >
                     </label>
@@ -301,13 +270,13 @@
 
                 {% if product.product_name_input_name %}
                 <label class="m365-product-name-field" for="product_name_{{ loop.index }}">
-                    <span>Nome da licenca/SKU no Invy</span>
+                    <span>Nome da licença/SKU no Invy</span>
                     <input
                         id="product_name_{{ loop.index }}"
                         name="{{ product.product_name_input_name }}__subscription_{{ product.id or loop.index }}"
                         type="text"
                         value="{{ product.product_name_input_value }}"
-                        placeholder="Nome da licenca"
+                        placeholder="Nome da licença"
                         data-m365-shared-input
                         data-m365-shared-key="{{ product.product_name_input_name }}"
                         {% if not (current_user.can_edit or current_user.is_admin) %}disabled{% endif %}
@@ -315,12 +284,29 @@
                 </label>
                 {% else %}
                 <div class="m365-product-name-field readonly">
-                    <span>Nome da licenca/SKU no Invy</span>
+                    <span>Nome da licença/SKU no Invy</span>
                     <strong>{{ product.product_display_name or '-' }}</strong>
                 </div>
                 {% endif %}
-                </div>
+                </details>
 
+                {% set purchase = purchase_entries.get(product.id|int) if purchase_entries else none %}
+                {% if purchase %}
+                <details class="m365-purchase-detail" style="border-top:1px solid #d9e7ef;padding-top:12px;margin-top:12px">
+                    <summary style="cursor:pointer;font-weight:600">Empresa compradora · {{ purchase.link.company if purchase.link else 'A confirmar' }}</summary>
+                    <div class="m365-manual-fields" style="margin-top:12px">
+                        <label class="m365-product-name-field"><span>Empresa compradora</span>
+                            <select name="company" form="purchase-{{ product.id }}" {% if not (current_user.can_edit or current_user.is_admin) %}disabled{% endif %}>
+                                <option value="">A confirmar</option>
+                                {% for company in purchase_companies %}<option value="{{ company }}" {% if purchase.link and purchase.link.company == company %}selected{% endif %}>{{ company }}</option>{% endfor %}
+                            </select>
+                        </label>
+                        <label class="m365-product-name-field"><span>Nota ou pedido (opcional)</span><input name="evidence" form="purchase-{{ product.id }}" maxlength="500" value="{{ purchase.link.evidence if purchase.link else '' }}" placeholder="NF, pedido ou protocolo" {% if not (current_user.can_edit or current_user.is_admin) %}disabled{% endif %}></label>
+                    </div>
+                    {% if purchase.link %}<p class="section-note">Cadastrado por {{ purchase.link.updated_by }}. {% if purchase.link.evidence %}Referência: {{ purchase.link.evidence }}.{% else %}Comprovação documental pendente.{% endif %}</p>{% if purchase.suggestion != purchase.link.company %}<p class="section-note">O perfil de cobrança diverge do vínculo. Confira e salve para conciliar.</p>{% endif %}{% else %}<p class="section-note">{% if purchase.suggestion %}Perfil atual: {{ purchase.suggestion }}. {% endif %}Selecione a empresa responsável pela compra.</p>{% endif %}
+                    {% if current_user.can_edit or current_user.is_admin %}<button class="btn btn-secondary" type="submit" form="purchase-{{ product.id }}">Salvar vínculo</button>{% endif %}
+                </details>
+                {% endif %}
                 <div class="m365-product-meta">
                     <span>Renova: {{ product.renewal_date_label or '-' }}</span>
                     <span>{{ product.price_source_label or 'Pendente' }}</span>
@@ -338,5 +324,9 @@
         </div>
         {% endif %}
     </form>
+    {% for id, purchase in (purchase_entries|default({})).items() %}
+    <form id="purchase-{{ id }}" method="post" action="{{ url_for('m365_purchase_links') }}">{{ csrf_input()|safe }}<input type="hidden" name="subscription_id" value="{{ purchase.sid }}"></form>
+    {% endfor %}
 </div>
+<script src="{{ url_for('static', filename='js/m365_purchase_links.js', v='20261103-3') }}" defer></script>
 {% endblock %}

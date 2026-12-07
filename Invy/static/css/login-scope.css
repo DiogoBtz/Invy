@@ -1,0 +1,342 @@
+/* Shared RFM login composition from Scope, isolated from inventory styles. */
+@font-face { font-family: 'RFM Aktiv'; src: url('/static/brand/aktiv-regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'RFM Aktiv'; src: url('/static/brand/aktiv-medium.woff2') format('woff2'); font-weight: 500 600; font-display: swap; }
+@font-face { font-family: 'RFM Aktiv'; src: url('/static/brand/aktiv-bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+:root { --font-title: 'RFM Aktiv', Arial, sans-serif; --font-text: 'Segoe UI', Arial, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font-text); }
+h1, h2 { font-family: var(--font-title); }
+.login-local { margin-top: 22px; color: #62676c; font-size: 12px; }
+.login-local summary { cursor: pointer; width: fit-content; padding: 5px 0; }
+.login-v2-form { display: grid; gap: 16px; margin-top: 24px; }
+.login-v2-field { display: grid; gap: 8px; }
+.login-v2-field label { font-size: 13px; font-weight: 600; color: #2d363e; }
+.login-v2-field input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #84898e; border-radius: 4px; font: inherit; font-size: 14px; background: white; color: #13171f; }
+.login-v2-submit { min-height: 46px; border: 1px solid #2d363e; border-radius: 4px; background: #2d363e; color: #f2f2f2; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.login-recovery-link { margin-top: 16px; font-size: 12px; }
+.login-recovery-link a { color: #2d363e; text-underline-offset: 3px; }
+.login-v2-heading h1 { color: #13171f; max-width: none; font-size: 26px; margin: 16px 0 12px; }
+.login-v2-heading p { color: #2d363e; font-size: 14px; line-height: 1.8; }
+.login-v2-kicker { color: #2d363e; font-size: 11px; font-weight: 600; letter-spacing: .12em; }
+input:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid #716052; outline-offset: 4px; }
+.rfm-login {
+  --login-authority: #13171f;
+  --login-maturity: #2d363e;
+  --login-sand: #b5a595;
+  --login-stone: #d3c7ba;
+  --login-gray: #a7a7a7;
+  --login-neutral: #efecea;
+  --login-balance: #f2f2f2;
+  display: grid;
+  grid-template-columns: 55% 45%;
+  width: 100%;
+  min-height: 100dvh;
+  background: var(--login-authority);
+  color: var(--login-balance);
+  color-scheme: light;
+}
+
+.rfm-login .rfm-login__institutional {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 52px clamp(40px, 5.2vw, 128px) 34px;
+  overflow: hidden;
+  background: var(--login-authority);
+}
+
+.rfm-login .rfm-login__brand {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.rfm-login .rfm-login__brand img {
+  display: block;
+  width: 96px;
+  height: auto;
+}
+
+.rfm-login .rfm-login__brand > span {
+  padding: 5px 0 5px 24px;
+  border-left: 1px solid var(--login-maturity);
+  color: var(--login-neutral);
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -.5px;
+}
+
+.rfm-login .rfm-login__introduction {
+  position: relative;
+  z-index: 1;
+  margin: auto 0;
+  padding: 80px 0 160px;
+}
+
+.rfm-login .rfm-login__eyebrow {
+  display: block;
+  font-family: var(--font-text);
+  color: var(--login-stone);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  line-height: 1.5;
+}
+
+.rfm-login h1 {
+  max-width: 12ch;
+  margin: 24px 0 26px;
+  color: var(--login-balance);
+  font-family: var(--font-title);
+  font-size: clamp(38px, 3.1vw, 62px);
+  font-weight: 500;
+  letter-spacing: -.04em;
+  line-height: 1.18;
+  text-wrap: initial;
+}
+
+.rfm-login .rfm-login__rule {
+  width: 56px;
+  height: 3px;
+  margin-bottom: 24px;
+  background: var(--login-sand);
+}
+
+.rfm-login .rfm-login__introduction > p {
+  max-width: 360px;
+  margin: 0;
+  color: var(--login-stone);
+  text-transform: uppercase;
+}
+
+.rfm-login .rfm-login__pattern {
+  position: absolute;
+  z-index: -1;
+  right: clamp(40px, 5.2vw, 128px);
+  bottom: 116px;
+  width: 120px;
+  max-width: 120px;
+  aspect-ratio: 1596 / 180;
+  background: var(--login-sand);
+  mask-image: url('/static/brand/rfm-pattern.png');
+  mask-mode: alpha;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: right bottom;
+  pointer-events: none;
+}
+
+.rfm-login .rfm-login__institutional-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding-top: 22px;
+  border-top: 1px solid var(--login-maturity);
+  color: var(--login-sand);
+  font-size: 11px;
+  letter-spacing: .02em;
+}
+
+.rfm-login .rfm-login__authentication {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 64px clamp(32px, 5vw, 128px);
+  border-left: 4px solid var(--login-stone);
+  background: var(--login-balance);
+  color: var(--login-authority);
+}
+
+.rfm-login .rfm-login__entry {
+  width: 100%;
+  max-width: 392px;
+}
+
+.rfm-login .rfm-login__entry > .rfm-login__eyebrow {
+  color: var(--login-maturity);
+}
+
+.rfm-login h2 {
+  margin: 16px 0 12px;
+  color: var(--login-authority);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -.04em;
+  line-height: 1.35;
+}
+
+.rfm-login .rfm-login__description {
+  margin: 0;
+  color: var(--login-maturity);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.rfm-login .rfm-login__description strong {
+  color: var(--login-authority);
+  font-weight: 600;
+}
+
+.rfm-login .rfm-login__microsoft {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 30px;
+  padding: 12px 16px;
+  border: 1px solid var(--login-maturity);
+  border-radius: 4px;
+  background: var(--login-maturity);
+  color: var(--login-balance);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: background-color .12s, border-color .12s;
+}
+
+.rfm-login .rfm-login__microsoft img {
+  flex-shrink: 0;
+}
+
+.rfm-login .rfm-login__microsoft svg {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.rfm-login .rfm-login__microsoft:hover {
+  border-color: var(--login-authority);
+  background: var(--login-authority);
+}
+
+.rfm-login .rfm-login__microsoft:focus-visible {
+  outline: 2px solid var(--login-authority);
+  outline-offset: 4px;
+}
+
+.rfm-login .rfm-login__help {
+  margin: 30px 0 0;
+  color: var(--login-maturity);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.rfm-login .rfm-login__security {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--login-stone);
+  color: var(--login-maturity);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.rfm-login .rfm-login__security svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.rfm-login .error,
+.rfm-login .rfm-login__unavailable {
+  margin: 22px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--login-sand);
+  border-radius: 4px;
+  background: var(--login-neutral);
+  color: var(--login-authority);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.rfm-login .loading {
+  min-height: 78px;
+  padding: 22px 0;
+  color: var(--login-maturity);
+}
+
+@media (min-width: 1900px) {
+  .rfm-login .rfm-login__institutional { padding-top: 64px; padding-bottom: 42px; }
+  .rfm-login .rfm-login__introduction { padding-bottom: 180px; }
+  .rfm-login .rfm-login__introduction > p { max-width: 410px; }
+}
+
+@media (max-width: 1100px) {
+  .rfm-login .rfm-login__institutional { padding: 36px 36px 28px; }
+  .rfm-login .rfm-login__authentication { padding: 48px 32px; }
+  .rfm-login .rfm-login__brand { gap: 18px; }
+  .rfm-login .rfm-login__brand > span { padding-left: 18px; font-size: 18px; }
+  .rfm-login .rfm-login__brand img { width: 80px; }
+  .rfm-login h1 { font-size: 38px; }
+  .rfm-login h2 { font-size: 23px; }
+}
+
+@media (max-width: 800px) {
+  .rfm-login { grid-template-columns: 1fr; }
+  .rfm-login .rfm-login__institutional { min-height: 340px; padding: 28px 28px 32px; }
+  .rfm-login .rfm-login__brand img { width: 72px; }
+  .rfm-login .rfm-login__brand > span { font-size: 17px; }
+  .rfm-login .rfm-login__introduction { margin: 0; padding: 44px 0 12px; }
+  .rfm-login .rfm-login__eyebrow { font-size: 10px; }
+  .rfm-login h1 { max-width: none; margin: 16px 0 20px; font-size: clamp(29px, 5vw, 38px); }
+  .rfm-login .rfm-login__rule { width: 40px; height: 2px; margin-bottom: 16px; }
+  .rfm-login .rfm-login__introduction > p { max-width: 340px; }
+  .rfm-login .rfm-login__institutional-footer { display: none; }
+  .rfm-login .rfm-login__pattern { right: 28px; bottom: 20px; }
+  .rfm-login .rfm-login__authentication { min-height: 440px; padding: 40px 28px; border-left: 0; border-top: 3px solid var(--login-stone); }
+  .rfm-login .rfm-login__entry { max-width: 420px; }
+  .rfm-login h2 { font-size: 24px; }
+  .rfm-login .rfm-login__security { margin-top: 30px; }
+}
+
+@media (max-width: 380px) {
+  .rfm-login .rfm-login__institutional { padding-inline: 24px; }
+  .rfm-login .rfm-login__authentication { padding-inline: 24px; }
+  .rfm-login .rfm-login__microsoft { padding-inline: 12px; gap: 9px; font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rfm-login .rfm-login__microsoft { transition: none; }
+}
+
+/* Modelo 2 aprovado pelo supervisor (2026-12-07): lista do que o Invy faz no painel
+   institucional e entrada em cartão com atalho para o Scope e pedido de acesso. */
+.rfm-login .rfm-login__introduction { display: flex; flex-direction: column; align-items: flex-start; padding: 48px 0 120px; }
+.rfm-login .rfm-login__features { order: 1; display: grid; gap: 16px; max-width: 470px; margin: 40px 0 0; padding: 0; list-style: none; }
+.rfm-login .rfm-login__features li { display: flex; align-items: center; gap: 16px; }
+.rfm-login .rfm-login__features li > span { display: grid; place-items: center; flex: 0 0 auto; width: 42px; height: 42px; border: 1px solid #3a434c; border-radius: 4px; color: var(--login-stone); }
+.rfm-login .rfm-login__features svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rfm-login .rfm-login__features strong { display: block; margin-bottom: 3px; color: var(--login-balance); font-family: var(--font-title); font-size: 15px; font-weight: 500; }
+.rfm-login .rfm-login__features small { color: var(--login-gray); font-size: 12.5px; line-height: 1.5; }
+
+.rfm-login .rfm-login__authentication { background: var(--login-neutral); }
+.rfm-login .rfm-login__entry { max-width: 440px; padding: 44px 44px 34px; border: 1px solid #ded9d3; border-radius: 6px; background: #fff; box-shadow: 0 24px 60px -30px #13171f55; }
+.rfm-login .rfm-login__entry > .rfm-login__eyebrow { color: #716052; }
+.rfm-login .rfm-login__scope { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; padding: 13px 16px; border: 1px solid #e6e1db; border-radius: 4px; color: var(--login-maturity); font-size: 12.5px; text-decoration: none; transition: border-color .12s, background-color .12s; }
+.rfm-login .rfm-login__scope strong { color: var(--login-authority); font-weight: 600; }
+.rfm-login .rfm-login__scope em { color: #716052; font-style: normal; font-weight: 600; white-space: nowrap; }
+.rfm-login .rfm-login__scope:hover { border-color: var(--login-sand); background: #faf8f5; }
+.rfm-login .rfm-login__scope:focus-visible, .rfm-login .rfm-login__help a:focus-visible { outline: 2px solid var(--login-authority); outline-offset: 3px; }
+.rfm-login .rfm-login__help { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 26px 0 0; padding-top: 20px; border-top: 1px solid #e6e1db; font-size: 12.5px; }
+.rfm-login .rfm-login__help a { color: var(--login-maturity); font-weight: 600; text-underline-offset: 3px; }
+.rfm-login .rfm-login__security { align-items: center; margin-top: 18px; padding-top: 0; border-top: 0; color: #62676c; }
+
+@media (max-width: 1100px) {
+  .rfm-login .rfm-login__entry { padding: 36px 32px 28px; }
+}
+@media (max-width: 800px) {
+  .rfm-login .rfm-login__introduction { padding: 44px 0 12px; }
+  .rfm-login .rfm-login__features { display: none; }
+  .rfm-login .rfm-login__entry { max-width: 440px; padding: 28px 22px 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rfm-login .rfm-login__scope { transition: none; }
+}

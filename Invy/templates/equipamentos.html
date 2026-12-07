@@ -1,4 +1,4 @@
-﻿{# Inventario: lista equipamentos e preserva filtros enviados por query string. #}
+{# Inventario: lista equipamentos e preserva filtros enviados por query string. #}
 {% extends "base.html" %}
 {% macro page_url(page_number) -%}
     {%- set args = pagination_args.copy() -%}
@@ -20,7 +20,7 @@
 </div>
 
 <div class="stats">
-    <a class="stat-box" href="{{ url_for('equipamentos') }}"><h3>{{ resumo.total_geral }}</h3><p>Total no inventario</p></a>
+    <a class="stat-box" href="{{ url_for('equipamentos') }}"><h3>{{ resumo.total_geral }}</h3><p>Total no inventário</p></a>
     <a class="stat-box" href="{{ url_for('equipamentos', tipo='Notebook') }}"><h3>{{ resumo.notebooks }}</h3><p>Notebooks</p></a>
     <a class="stat-box" href="{{ url_for('equipamentos', tipo='Monitor') }}"><h3>{{ resumo.monitores }}</h3><p>Monitores</p></a>
     <a class="stat-box accent-green" href="{{ url_for('equipamentos', status='Em uso') }}"><h3>{{ resumo.em_uso }}</h3><p>Em uso</p></a>
@@ -31,10 +31,10 @@
 <div class="panel quality-dashboard-panel inventory-bi-panel">
     <div class="quality-dashboard-head">
         <div>
-            <span class="quality-kicker">Leitura do inventario</span>
+            <span class="quality-kicker">Leitura do inventário</span>
             <div class="section-title">{{ painel_inventario.titulo_total }}</div>
         </div>
-        <a class="btn btn-secondary" href="{{ url_for('relatorios') }}">Relatorio gerencial</a>
+        <a class="btn btn-secondary" href="{{ url_for('relatorios') }}">Relatório gerencial</a>
     </div>
     <div class="quality-bi-layout">
         <div class="quality-total-card">
@@ -77,7 +77,7 @@
 {% endif %}
 
 {% if atalhos_inventario %}
-<div class="inventory-shortcuts section-spacer" aria-label="Atalhos do inventario">
+<div class="inventory-shortcuts section-spacer" aria-label="Atalhos do inventário">
     {% for atalho in atalhos_inventario %}
     <a class="inventory-shortcut inventory-shortcut-{{ atalho.tom }}" href="{{ atalho.url }}">
         <span>{{ atalho.titulo }}</span>
@@ -93,11 +93,11 @@
     <form class="inventory-filter-form" method="get" action="{{ url_for('equipamentos') }}">
         {% if garantia %}<input type="hidden" name="garantia" value="{{ garantia }}">{% endif %}
         <div class="search-box">
-            <input type="text" name="busca" placeholder="Buscar por Patrimonio, Service Tag, acessório, usuário, pagante, peça..." value="{{ busca }}">
+            <div data-rich-search="inventory"><input type="text" name="busca" placeholder="Buscar por Patrimônio, Service Tag, acessório, usuário, pagante, peça..." value="{{ busca }}" maxlength="100"></div>
             <input type="text" name="usuario" placeholder="Usuário final" value="{{ usuario }}">
             <input type="text" name="empresa" placeholder="Empresa do colaborador" value="{{ empresa }}">
             <input type="text" name="pagante" placeholder="Pagante" value="{{ pagante }}">
-            <input type="text" name="nota_fiscal" placeholder="Numero NF" value="{{ nota_fiscal }}">
+            <input type="text" name="nota_fiscal" placeholder="Número NF" value="{{ nota_fiscal }}">
         </div>
 
         <div class="grid-3">
@@ -155,7 +155,7 @@
                 </select>
             </div>
             <div>
-                <label>Itens por pagina</label>
+                <label>Itens por página</label>
                 <select name="per_page">
                     {% for amount in [10, 25, 50, 100] %}
                     <option value="{{ amount }}" {% if per_page == amount %}selected{% endif %}>{{ amount }}</option>
@@ -189,7 +189,7 @@
         {% if nota_fiscal_relatorio %}
         <div class="invoice-link-card section-spacer">
             <div>
-                <span>Relatorio da NF filtrada</span>
+                <span>Relatório da NF filtrada</span>
                 <strong>{{ nota_fiscal_relatorio.numero }}</strong>
                 <small>
                     {{ nota_fiscal_relatorio.pagante or '-' }}
@@ -198,7 +198,7 @@
                 </small>
             </div>
             <div class="invoice-link-actions">
-                <a class="btn btn-primary" href="{{ url_for('relatorios', nota_fiscal=nota_fiscal_relatorio.numero) }}">Ver relatorio</a>
+                <a class="btn btn-primary" href="{{ url_for('relatorios', nota_fiscal=nota_fiscal_relatorio.numero) }}">Ver relatório</a>
                 <a class="btn btn-secondary" data-export-download href="{{ url_for('exportar_relatorio_nf_xlsx', nota_fiscal=nota_fiscal_relatorio.numero) }}">XLSX</a>
                 <a class="btn btn-outline" href="{{ url_for('detalhe_nota_fiscal', invoice_id=nota_fiscal_relatorio.id) }}">Abrir NF</a>
             </div>
@@ -230,7 +230,7 @@
             <thead>
                 <tr>
                     <th>Tipo</th>
-                    <th>Patrimonio</th>
+                    <th>Patrimônio</th>
                     <th>Service Tag Dell</th>
                     <th>Modelo / Equipamento</th>
                     <th>Qtd.</th>
@@ -254,7 +254,7 @@
                 {% set tipo_com_servico = eq.tipo_equipamento in ['Notebook', 'Desktop'] %}
                 <tr>
                     <td data-label="Tipo">{{ eq.tipo_equipamento }}</td>
-                    <td data-label="Patrimonio"><span class="asset-code">{{ eq.patrimonio or '-' }}</span></td>
+                    <td data-label="Patrimônio"><span class="asset-code">{{ eq.patrimonio or '-' }}</span></td>
                     <td data-label="Service Tag Dell"><span class="service-code">{{ eq.service_tag or '-' }}</span></td>
                     <td data-label="Modelo / Equipamento">
                         {{ eq.nome_equipamento_rfm }}
@@ -337,7 +337,7 @@
     </div>
 
     {% if pagination.pages > 1 %}
-    <nav class="pagination-nav" aria-label="Paginacao do inventario">
+    <nav class="pagination-nav" aria-label="Paginacao do inventário">
         <a
             class="pagination-link {% if not pagination.has_prev %}is-disabled{% endif %}"
             href="{{ page_url(pagination.prev_num if pagination.has_prev else pagination.page) }}"
@@ -367,7 +367,7 @@
             href="{{ page_url(pagination.next_num if pagination.has_next else pagination.page) }}"
             aria-disabled="{{ 'false' if pagination.has_next else 'true' }}"
         >
-            Proxima
+            Próxima
         </a>
     </nav>
     {% endif %}

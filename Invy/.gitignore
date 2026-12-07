@@ -1,0 +1,82 @@
+# Invy — controle de versão em modo LISTA DE PERMISSÃO.
+#
+# Esta pasta é também o runtime de produção (Invy.exe, bancos, anexos reais).
+# Tudo é ignorado por padrão; só entra o código-fonte listado abaixo.
+# Para versionar algo novo, adicione uma exceção "!" específica e justifique.
+# Nunca libere: .env, chaves/, instance/, backups, uploads, termos, bancos, logs.
+
+/*
+
+# --- Código-fonte das extensões (o núcleo é compilado e não é editável) ---
+!/.gitignore
+!/.gitattributes
+!/*.py
+!/*.md
+!/.env.example
+
+# --- Interface ---
+!/templates/
+
+!/static/
+/static/*
+!/static/css/
+!/static/js/
+!/static/brand/
+!/static/images/
+# Capturas de tela sem referência no código; podem conter dados reais.
+/static/images/dashboard.png
+/static/images/login.png
+/static/images/relatorios.png
+
+# --- Documentação técnica (somente texto) ---
+!/docs/
+/docs/*
+!/docs/*.md
+
+# --- Bloqueios globais (valem mesmo dentro das pastas liberadas) ---
+.env
+.env.*
+!/.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.dbx
+*.dbx2
+*.bak
+*.backup
+*.dump
+*.log
+*.lock
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.cer
+*credenciais*
+*Key-Private*
+__pycache__/
+*.pyc
+*.pyd
+*.dll
+*.exe
+# Fontes comerciais licenciadas (Aktiv Grotesk, IvyJournal): ficam fora do Git
+# para evitar redistribuição acidental. Continuam no disco para o runtime.
+*.ttf
+*.otf
+*.woff
+*.woff2
+# Documentos corporativos e anexos
+*.pdf
+*.docx
+*.xlsx
+*.xls
+*.csv
+*.mp4
+*.mov
+*.webm
+
+# Preserve the already distributed original core at its bootstrap location.
+!/security_core/
+!/security_core/Main.cp312-win_amd64.pyd

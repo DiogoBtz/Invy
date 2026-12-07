@@ -1,59 +1,43 @@
+{% from "macros/icons.html" import icon %}
 {# Navegacao interna redesenhada: painel lateral compacto com grupos e acoes. #}
 {% set is_rh_user = current_user and current_user.is_rh %}
 <aside class="sidebar sidebar-v2" id="app-sidebar">
     <div class="sidebar-v2-main">
-        <a class="side-brand" href="{{ url_for('colaboradores') if is_rh_user else url_for('dashboard') }}" aria-label="Voltar para o inicio">
+        <a class="side-brand" href="{{ url_for('colaboradores') if is_rh_user else url_for('dashboard') }}" aria-label="Voltar para o início">
             <span class="side-brand-logo-wrap" aria-hidden="true">
-                <span class="side-brand-invy">{{ 'RH' if is_rh_user else 'I' }}</span>
+                <img class="scope-sidebar-logo" src="{{ url_for('static', filename='brand/rfm-light.svg') }}" width="65" height="26" alt="">
             </span>
             <span class="side-brand-copy">
-                <strong>{% if is_rh_user %}Portal RH{% else %}{{ brand.name|default('Invy') }}{% endif %}</strong>
-                <small>{% if is_rh_user %}Cadastros e termos{% else %}{{ brand.product|default('Inventario de TI') }}{% endif %}</small>
+                <strong>{{ brand.name|default('Invy') }}</strong>
+                <small>{{ brand.product|default('Inventario de TI') }}</small>
             </span>
         </a>
 
         <div class="side-status-card" aria-label="Status do sistema">
             <span class="side-status-dot" aria-hidden="true"></span>
             <div>
-                <strong>{% if is_rh_user %}Fluxo RH ativo{% else %}Sistema operacional{% endif %}</strong>
-                <small>{% if is_rh_user %}Aguardando conferencia do TI{% else %}Ambiente seguro e auditado{% endif %}</small>
+                <strong>Inventário de TI</strong>
+                <small>Gestão de equipamentos</small>
             </div>
         </div>
 
-        {% if current_user and (current_user.is_admin or current_user.can_create or current_user.can_create_collaborator or current_user.can_see_rh_requests or is_rh_user) %}
+        {% if current_user and (current_user.is_admin or current_user.can_create or current_user.can_create_collaborator) %}
         <div class="side-quick-actions">
             {% if current_user.is_admin or current_user.can_create %}
             <a class="side-primary-action" href="{{ url_for('novo_equipamento') }}">
-                <span aria-hidden="true">+</span>
+                {{ icon('plus') }}
                 <strong>Novo equipamento</strong>
             </a>
             {% endif %}
             {% if current_user.can_create_collaborator %}
             <a class="side-primary-action side-primary-action-blue" href="{{ url_for('colaboradores') }}#novo-colaborador">
-                <span aria-hidden="true">+</span>
+                {{ icon('person') }}
                 <strong>Novo colaborador</strong>
-            </a>
-            {% endif %}
-            {% if is_rh_user %}
-            <a class="side-primary-action side-primary-action-pending" href="{{ url_for('chamados_rh', meus='1') }}">
-                <span aria-hidden="true">!</span>
-                <strong>Aguardando TI</strong>
-                {% if rh_pending_requests_count %}
-                <small class="side-action-count">{{ rh_pending_requests_count }}</small>
-                {% endif %}
-            </a>
-            {% elif current_user.can_see_rh_requests %}
-            <a class="side-primary-action side-primary-action-pending" href="{{ url_for('chamados_rh') }}">
-                <span aria-hidden="true">!</span>
-                <strong>Chamados RH</strong>
-                {% if rh_pending_requests_count %}
-                <small class="side-action-count">{{ rh_pending_requests_count }}</small>
-                {% endif %}
             </a>
             {% endif %}
             {% if current_user.is_admin or current_user.can_create %}
             <a class="side-primary-action side-primary-action-red" href="{{ url_for('nova_nota_fiscal') }}">
-                <span aria-hidden="true">+</span>
+                {{ icon('invoice') }}
                 <strong>Nova nota NF</strong>
             </a>
             {% endif %}
@@ -61,32 +45,47 @@
         {% endif %}
 
         <nav class="side-nav side-nav-clean" aria-label="Menu principal">
+            {% if current_user %}
+            <div class="side-nav-section">
+                <div class="side-nav-title">Atendimento</div>
+                <a href="https://scope.rfm.com.br/" class="side-nav-link" target="_blank" rel="noopener noreferrer" aria-label="Scope (abre em nova aba)">
+                    <span class="side-nav-icon" aria-hidden="true">
+                        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"></path><path d="M4 12H3v6h4v-6H4Zm16 0h1v6h-4v-6h3Z"></path><path d="M20 18v1a2 2 0 0 1-2 2h-6"></path></svg>
+                    </span>
+                    <span class="side-nav-copy">
+                        <strong>Scope</strong>
+                        <small>Suporte de TI · nova aba</small>
+                    </span>
+                </a>
+            </div>
+            {% endif %}
+
             {% if not is_rh_user %}
             <div class="side-nav-section">
-                <div class="side-nav-title">Inicio</div>
+                <div class="side-nav-title">Início</div>
                 <a href="{{ url_for('dashboard') }}" class="side-nav-link {% if active_page == 'dashboard' %}active{% endif %}">
                     <span class="side-nav-icon" aria-hidden="true">
                         <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Z"></path><path d="M14 20h6V4h-6v16Z"></path><path d="M4 20h6v-3H4v3Z"></path></svg>
                     </span>
                     <span class="side-nav-copy">
-                        <strong>Inicio</strong>
+                        <strong>Início</strong>
                         <small>Resumo e alertas</small>
                     </span>
                 </a>
             </div>
 
             <div class="side-nav-section">
-                <div class="side-nav-title">Inventario</div>
-                <a href="{{ url_for('equipamentos') }}" class="side-nav-link {% if active_page in ['lista', 'buscar', 'historico'] %}active{% endif %}">
-                    <span class="side-nav-icon" aria-hidden="true">
-                        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path><path d="M8 4v16"></path></svg>
-                    </span>
-                    <span class="side-nav-copy">
-                        <strong>Equipamentos</strong>
-                        <small>Busca e lista completa</small>
-                    </span>
+                <div class="side-nav-title">Inventário</div>
+                <a href="{{ url_for('former_collaborators') }}" class="side-nav-link {% if active_page == 'former_collaborators' %}active{% endif %}">
+                    <span class="side-nav-icon" aria-hidden="true"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c1-5 11-5 12 0M17 8h5M17 12h5"></path></svg></span>
+                    <span class="side-nav-copy"><strong>Antigos colaboradores</strong><small>Máquinas e responsáveis anteriores</small></span>
                 </a>
-
+                <a href="{{ url_for('asset_portal_home') }}" class="side-nav-link">
+                    <span class="side-nav-icon" aria-hidden="true">
+                        <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"></circle><path d="m15 15 5 5"></path></svg>
+                    </span>
+                    <span class="side-nav-copy"><strong>Consulta de patrimônio</strong><small>Dados do equipamento</small></span>
+                </a>
                 <a href="{{ url_for('pendencias_inventario') }}" class="side-nav-link {% if active_page == 'qualidade' %}active{% endif %}">
                     <span class="side-nav-icon" aria-hidden="true">
                         <svg class="nav-icon" viewBox="0 0 24 24"><path d="M5 4h14v16H5V4Z"></path><path d="m8 9 2 2 4-4"></path><path d="M8 16h8"></path></svg>
@@ -114,7 +113,7 @@
 
             {% if not is_rh_user %}
             <div class="side-nav-section">
-                <div class="side-nav-title">Integracoes</div>
+                <div class="side-nav-title">Integrações</div>
                 {% if current_user %}
                 <a href="{{ url_for('microsoft365_admin') }}" class="side-nav-link {% if active_page == 'microsoft365' %}active{% endif %}">
                     <span class="side-nav-icon" aria-hidden="true">
@@ -139,7 +138,7 @@
             </div>
 
             <div class="side-nav-section">
-                <div class="side-nav-title">Relatorios</div>
+                <div class="side-nav-title">Relatórios</div>
                 <a href="{{ url_for('relatorios') }}" class="side-nav-link {% if active_page == 'relatorios' %}active{% endif %}">
                     <span class="side-nav-icon" aria-hidden="true">
                         <svg class="nav-icon" viewBox="0 0 24 24"><path d="M5 20V4h14v16H5Z"></path><path d="M9 17v-5"></path><path d="M12 17V8"></path><path d="M15 17v-3"></path></svg>
@@ -154,17 +153,7 @@
 
             {% if current_user %}
             <div class="side-nav-section side-nav-section-system">
-                <div class="side-nav-title">Sistema</div>
-                <a href="{{ url_for('licenca_status') }}" class="side-nav-link {% if active_page == 'licenca' %}active{% endif %}">
-                    <span class="side-nav-icon" aria-hidden="true">
-                        <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 10v7"></path><path d="M12 7h.01"></path></svg>
-                    </span>
-                    <span class="side-nav-copy">
-                        <strong>Sobre</strong>
-                        <small>Licenca, versao e suporte</small>
-                    </span>
-                </a>
-
+                {% if current_user.is_admin %}<div class="side-nav-title">Sistema</div>{% endif %}
                 {% if current_user.is_admin %}
                 {% if owner_panel_enabled() %}
                 <a href="{{ url_for('dono_clientes') }}" class="side-nav-link {% if active_page == 'licenciamento' %}active{% endif %}">
@@ -184,7 +173,7 @@
                     </span>
                     <span class="side-nav-copy">
                         <strong>Auditoria</strong>
-                        <small>Acoes e devolucoes</small>
+                        <small>Ações e devolucoes</small>
                     </span>
                 </a>
 
@@ -193,8 +182,8 @@
                         <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c1.3-4 10.7-4 12 0"></path><path d="M17 9h4"></path><path d="M19 7v4"></path></svg>
                     </span>
                     <span class="side-nav-copy">
-                        <strong>Usuarios</strong>
-                        <small>Permissoes e acessos</small>
+                        <strong>Usuários</strong>
+                        <small>Permissões e acessos</small>
                     </span>
                 </a>
                 {% endif %}
@@ -204,7 +193,7 @@
     </div>
 
     <div class="side-user-card">
-        <div class="side-user-avatar" aria-hidden="true">{{ 'RH' if is_rh_user else 'TI' }}</div>
+        <div class="side-user-avatar" aria-hidden="true">{{ (current_user.full_name or 'U')[:1]|upper if current_user else 'U' }}</div>
         <div class="side-user-copy">
             <strong>{{ current_user.full_name if current_user else '-' }}</strong>
             <span>{{ current_user.username if current_user else '-' }}</span>

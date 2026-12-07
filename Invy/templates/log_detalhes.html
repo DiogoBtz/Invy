@@ -1,4 +1,4 @@
-﻿{# Detalhes de auditoria: mostra dados gerais e alteracoes campo a campo. #}
+{# Detalhes de auditoria: mostra dados gerais e alteracoes campo a campo. #}
 {% extends "base.html" %}
 {% block content %}
 
@@ -18,10 +18,10 @@
     </div>
     <div class="grid-3 log-detail-grid section-spacer">
         <div><label>Data/Hora</label><input type="text" value="{{ formatar_horario_br(log.created_at) }}" readonly></div>
-        <div><label>Usuario do sistema</label><input type="text" value="{{ log.username }}" readonly></div>
-        <div><label>Acao tecnica</label><input type="text" value="{{ log.action }}" readonly></div>
+        <div><label>Usuário do sistema</label><input type="text" value="{{ log.username }}" readonly></div>
+        <div><label>Ação tecnica</label><input type="text" value="{{ log.action }}" readonly></div>
         <div><label>Tipo</label><input type="text" value="{{ log.entity_label }}" readonly></div>
-        <div><label>Patrimonio</label><input type="text" value="{{ audit_log_rfm_tag(log) }}" readonly></div>
+        <div><label>Patrimônio</label><input type="text" value="{{ audit_log_rfm_tag(log) }}" readonly></div>
         <div><label>Service Tag</label><input type="text" value="{{ log.service_tag or '-' }}" readonly></div>
         <div class="full"><label>Resumo</label><textarea readonly rows="3">{{ log.details or '-' }}</textarea></div>
     </div>
@@ -41,7 +41,7 @@
                     <td data-label="Depois">{{ change.new_display }}</td>
                 </tr>
                 {% else %}
-                <tr><td colspan="3">Este log antigo nao possui campos detalhados. Consulte o resumo do evento acima.</td></tr>
+                <tr><td colspan="3">Este log antigo não possui campos detalhados. Consulte o resumo do evento acima.</td></tr>
                 {% endfor %}
             </tbody>
         </table>

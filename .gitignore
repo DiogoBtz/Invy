@@ -22,8 +22,7 @@ Invy/static/uploads/
 Invy/static/history_uploads/
 Invy/static/invoice_uploads/
 
-# Local logo experiments not used by the packaged login
-Invy/static/images/invy-logo-horizontal.png
+# Unused login logo experiments (the horizontal logo is used by asset_portal)
 Invy/static/images/invy-logo-login.png
 Invy/static/images/invy-logo-login-transparent.png
 
@@ -42,3 +41,7 @@ Thumbs.db
 # Internal inventory screenshots
 Invy/static/images/dashboard.png
 Invy/static/images/relatorios.png
+
+# Private local validation and protected credential stores
+.local/
+*.dpapi

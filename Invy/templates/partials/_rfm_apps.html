@@ -1,0 +1,18 @@
+<details class="rfm-app-switcher" data-rfm-apps>
+    <summary aria-label="Aplicações RFM" aria-expanded="false" aria-controls="rfm-applications-panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h6v6h-6z"/></svg>
+        <span>Aplicações RFM</span>
+    </summary>
+    <div id="rfm-applications-panel" class="rfm-app-panel" role="region" aria-label="Aplicações corporativas">
+        <strong class="rfm-app-panel-title">Ecossistema RFM</strong>
+        {% for item in rfm_apps|default([]) %}
+        {% if item.current %}<div class="rfm-app-item is-current" aria-current="true">
+        {% else %}<a class="rfm-app-item" href="{{ item.url }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir {{ item.name }}">
+        {% endif %}
+            <span class="rfm-app-symbol" aria-hidden="true">{% if item.id == 'invy' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 7 9-4 9 4v10l-9 4-9-4ZM3 7l9 4 9-4M12 11v10"/></svg>{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H9l-5 4ZM8 9h8M8 12h5"/></svg>{% endif %}</span>
+            <span class="rfm-app-copy"><strong>{{ item.name }}</strong><small>{{ item.description }}</small><em>{{ 'Você está aqui' if item.current else 'Abrir em nova aba' }}</em></span>
+        {% if item.current %}</div>{% else %}</a>{% endif %}
+        {% endfor %}
+        <p>Cada aplicação valida seu acesso.</p>
+    </div>
+</details>

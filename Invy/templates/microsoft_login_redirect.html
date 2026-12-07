@@ -1,0 +1,13 @@
+{% extends 'login.html' %}
+{% block login_extra_head %}
+<meta http-equiv="refresh" content="0;url={{ authorization_url }}">
+<script src="{{ url_for('static', filename='js/microsoft-login.js', v='20261130-2') }}" defer></script>
+{% endblock %}
+{% block login_heading %}
+<span class="rfm-login__eyebrow">ACESSO CORPORATIVO</span>
+<h2 id="login-title">Conectando ao Microsoft 365</h2>
+<p class="rfm-login__description" role="status">Você está sendo direcionado para entrar com sua conta corporativa.</p>
+{% endblock %}
+{% block login_form %}
+<a class="rfm-login__microsoft" id="microsoft-login-continue" href="{{ authorization_url }}" rel="noreferrer"><img src="{{ url_for('static', filename='brand/microsoft.svg') }}" width="20" height="20" alt=""><span>Continuar para Microsoft 365</span></a>
+{% endblock %}

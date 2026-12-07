@@ -19,7 +19,7 @@
         <div class="invoice-import-head">
             <div>
                 <div class="section-title">Leitura de PDF/DANFE</div>
-                <div class="section-note">Escolha o modo, envie os arquivos e confira a previa antes de gravar no inventario.</div>
+                <div class="section-note">Escolha o modo, envie os arquivos e confira a prévia antes de gravar no inventário.</div>
             </div>
 
             <div class="invoice-import-mode" role="radiogroup" aria-label="Modo de leitura">
@@ -48,14 +48,14 @@
             <div class="invoice-upload-dropzone" data-bulk-upload-pane="folder" hidden>
                 <div>
                     <label for="danfes_pasta">Selecionar pasta</label>
-                    <div class="field-hint">Para uma pasta com varias DANFEs/PDFs; arquivos sem PDF sao ignorados.</div>
+                    <div class="field-hint">Para uma pasta com varias DANFEs/PDFs; arquivos sem PDF são ignorados.</div>
                 </div>
                 <input id="danfes_pasta" name="danfes" type="file" accept=".pdf,application/pdf" multiple webkitdirectory directory disabled data-bulk-upload-input>
             </div>
 
             <div class="invoice-upload-summary" data-bulk-upload-summary aria-live="polite">
                 <strong>Nenhum PDF selecionado</strong>
-                <small>A analise cria apenas uma previa. Nada e salvo antes da confirmacao.</small>
+                <small>A analise cria apenas uma prévia. Nada e salvo antes da confirmacao.</small>
             </div>
         </div>
 
@@ -82,7 +82,7 @@
         <div class="bulk-review-header">
             <div>
                 <div class="section-title">Conferencia da leitura</div>
-                <div class="section-note">Revise numero, data, tags e itens detectados. Somente linhas marcadas como importar entram no banco.</div>
+                <div class="section-note">Revise número, data, tags e itens detectados. Somente linhas marcadas como importar entram no banco.</div>
             </div>
             <div class="bulk-review-legend" aria-label="Legenda de status">
                 <span class="status-pill" data-status="pronto">Pronto</span>
@@ -116,14 +116,14 @@
                         Importar esta NF
                     </label>
                     {% else %}
-                    <span class="muted">Nao importar</span>
+                    <span class="muted">Não importar</span>
                     {% endif %}
                 </div>
             </div>
 
             <div class="bulk-invoice-metrics" aria-label="Resumo do PDF">
                 <div><strong>{{ linha.service_tags|length }}</strong><small>Tags lidas</small></div>
-                <div><strong>{{ linha.equipamentos|length }}</strong><small>No inventario</small></div>
+                <div><strong>{{ linha.equipamentos|length }}</strong><small>No inventário</small></div>
                 <div><strong>{{ linha.pendentes|length }}</strong><small>Pendentes</small></div>
                 <div><strong>{{ linha.itens_sem_tag|length }}</strong><small>Itens sem tag</small></div>
             </div>
@@ -132,7 +132,7 @@
                 <div class="bulk-section-title">Dados extraidos</div>
                 <div class="grid-3 bulk-invoice-data-grid">
                     <div>
-                        <label for="numero_{{ linha.index }}">Numero NF</label>
+                        <label for="numero_{{ linha.index }}">Número NF</label>
                         <input id="numero_{{ linha.index }}" name="numero_{{ linha.index }}" type="text" value="{{ linha.numero }}" {% if linha.status == 'duplicada' %}readonly{% endif %}>
                     </div>
                     <div>
@@ -175,7 +175,7 @@
                         {% for tag in linha.pendentes %}
                         <span class="bulk-detected-item is-warning">
                             <b>{{ tag }}</b>
-                            <small>Ainda nao existe no inventario</small>
+                            <small>Ainda não existe no inventário</small>
                         </span>
                         {% else %}
                         <span class="bulk-empty">Nenhuma pendencia detectada.</span>
@@ -215,7 +215,7 @@
             <div class="bulk-items-head section-spacer">
                 <div>
                     <div class="bulk-section-title">Editar itens sem Service Tag</div>
-                    <div class="field-hint">Ajuste quantidades ou adicione itens que o PDF nao conseguiu identificar.</div>
+                    <div class="field-hint">Ajuste quantidades ou adicione itens que o PDF não conseguiu identificar.</div>
                 </div>
                 <button class="btn btn-secondary" type="button" data-add-bulk-item-row>Adicionar item</button>
             </div>
@@ -223,7 +223,7 @@
             {% for item in linha.itens_sem_tag %}
             <div class="grid-3 bulk-item-row" data-bulk-item-row>
                 <div class="field-wide">
-                    <label>Descricao</label>
+                    <label>Descrição</label>
                     <input name="item_descricao_{{ linha.index }}" type="text" value="{{ item.descricao }}">
                 </div>
                 <div>
@@ -242,7 +242,7 @@
             {% if not linha.itens_sem_tag %}
             <div class="grid-3 bulk-item-row" data-bulk-item-row>
                 <div class="field-wide">
-                    <label>Descricao</label>
+                    <label>Descrição</label>
                     <input name="item_descricao_{{ linha.index }}" type="text" placeholder="Opcional">
                 </div>
                 <div>
@@ -264,7 +264,7 @@
 
         <div class="actions form-actions">
             <button class="btn btn-primary" type="submit" data-confirm="Confirmar importacao das NFs marcadas? Duplicadas serao bloqueadas novamente antes de salvar.">
-                Confirmar importacao
+                Confirmar importação
             </button>
             <a class="btn btn-secondary" href="{{ url_for('importar_lote_notas_fiscais') }}">Cancelar</a>
         </div>

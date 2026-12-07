@@ -1,22 +1,25 @@
-﻿{# Assistente de primeira execucao do Invy. #}
+{# Assistente de primeira execucao do Invy. #}
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+{% include "partials/_rfm_favicon.html" %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/rfm-tokens.css', v='rfm-unified-1') }}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ page_title or 'Primeira configuracao - Invy' }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='invy-setup-20260702') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/scope-system.css', v='rfm-unified-1') }}">
 </head>
 
 <body
-    class="login-page login-v2-page setup-page"
+    class="login-page login-v2-page setup-page rfm-app scope-standalone"
     style="--login-accent: {{ brand.accent|default('#2563eb') }}; --login-accent-alt: {{ brand.accent_alt|default('#14b8a6') }}; --app-brand-accent: {{ brand.accent|default('#2563eb') }}; --app-brand-accent-alt: {{ brand.accent_alt|default('#14b8a6') }};"
 >
 
 {% include "_flash_messages.html" %}
 
 <main class="login-v2-shell setup-shell">
-    <section class="login-v2-visual setup-visual" aria-label="Configuracao inicial do Invy">
+    <section class="login-v2-visual setup-visual" aria-label="Configuração inicial do Invy">
         <div class="login-v2-brand">
             <div>
                 <strong>Invy</strong>
@@ -27,7 +30,7 @@
         <div class="login-v2-showcase" aria-hidden="true">
             <div class="login-showcase-copy">
                 <span>Base nova</span>
-                <h2>Configure a empresa e o usuario master antes de abrir o inventario.</h2>
+                <h2>Configure a empresa e o usuário master antes de abrir o inventário.</h2>
             </div>
 
             <div class="login-showcase-board">
@@ -58,7 +61,7 @@
 
     <section class="login-v2-panel setup-panel" aria-labelledby="setup-title">
         <div class="login-v2-heading">
-            <span class="login-v2-kicker">Invy / Configuracao inicial</span>
+            <span class="login-v2-kicker">Invy / Configuração inicial</span>
             <h1 id="setup-title">Preparar ambiente</h1>
             <p>Preencha os dados abaixo uma unica vez. Depois disso o Invy abre direto na tela de login ou dashboard.</p>
         </div>
@@ -125,10 +128,10 @@
             </details>
 
             <details class="setup-optional">
-                <summary>Licenca do Invy opcional</summary>
+                <summary>Licença do Invy opcional</summary>
                 <div class="setup-grid setup-optional-grid">
                     <div class="login-v2-field">
-                        <label for="license_api_url">URL do servidor de licenca</label>
+                        <label for="license_api_url">URL do servidor de licença</label>
                         <div class="login-v2-input">
                             <input id="license_api_url" name="license_api_url" type="url" value="{{ form_data.license_api_url }}" placeholder="Ex: https://invy.seudominio.com.br">
                         </div>

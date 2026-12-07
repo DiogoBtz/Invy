@@ -1,25 +1,25 @@
-﻿{# Pendencias operacionais e qualidade dos dados do inventario. #}
+{# Pendencias operacionais e qualidade dos dados do inventario. #}
 {% extends "base.html" %}
 
 {% block content %}
 <div class="topbar">
     <div>
         <h1>Pendencias</h1>
-        <div class="subtitle">Painel de qualidade do inventario</div>
+        <div class="subtitle">Painel de qualidade do inventário</div>
     </div>
     <div class="page-actions">
         {% if categoria %}
         <a class="btn btn-outline" href="{{ url_for('pendencias_inventario') }}">Voltar ao painel</a>
         {% endif %}
-        <a class="btn btn-secondary" href="{{ url_for('equipamentos') }}">Inventario</a>
-        <a class="btn btn-reports" href="{{ url_for('relatorios') }}">Relatorios</a>
+        <a class="btn btn-secondary" href="{{ url_for('equipamentos') }}">Inventário</a>
+        <a class="btn btn-reports" href="{{ url_for('relatorios') }}">Relatórios</a>
     </div>
 </div>
 
 <div class="stats quality-overview">
     <div class="stat-box">
         <h3>{{ resumo.equipamentos_total }}</h3>
-        <p>Total no inventario</p>
+        <p>Total no inventário</p>
     </div>
     <div class="stat-box accent-amber">
         <h3>{{ resumo.equipamentos_afetados }}</h3>
@@ -97,7 +97,7 @@
                     <th>Service Tag</th>
                     <th>Motivo</th>
                     <th>Proximo passo</th>
-                    <th>Acao</th>
+                    <th>Ação</th>
                 </tr>
             </thead>
             <tbody>
@@ -107,7 +107,7 @@
                     <td data-label="Service Tag"><span class="service-code">{{ item.service_tag }}</span></td>
                     <td data-label="Motivo">{{ item.motivo }}</td>
                     <td data-label="Proximo passo">{{ item.acao }}</td>
-                    <td data-label="Acao"><a class="btn btn-secondary" href="{{ item.nota_url }}">Abrir NF</a></td>
+                    <td data-label="Ação"><a class="btn btn-secondary" href="{{ item.nota_url }}">Abrir NF</a></td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -126,10 +126,10 @@
             </span>
             <div class="section-title">{{ secao_selecionada.titulo }}</div>
             {% if secao_selecionada.tipo == 'colaboradores' %}
-            <div class="section-note">{{ secao_selecionada.total_equipamentos }} equipamento(s) afetado(s), agrupados por responsavel.</div>
+            <div class="section-note">{{ secao_selecionada.total_equipamentos }} equipamento(s) afetado(s), agrupados por responsável.</div>
             {% endif %}
             {% if secao_selecionada.total > secao_selecionada.limite %}
-            <div class="section-note">Mostrando os {{ secao_selecionada.limite }} primeiros registros. Use Abrir lista para ver tudo no inventario.</div>
+            <div class="section-note">Mostrando os {{ secao_selecionada.limite }} primeiros registros. Use Abrir lista para ver tudo no inventário.</div>
             {% endif %}
         </div>
         {% if secao_selecionada.filtro_url %}
@@ -150,7 +150,7 @@
                     <th>Envelope</th>
                     <th>Ultima checagem</th>
                     <th>Motivo</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -163,7 +163,7 @@
                     <td data-label="Envelope"><span class="term-envelope-code">{{ item.envelope }}</span></td>
                     <td data-label="Ultima checagem">{{ formatar_horario_br(item.checado_em) if item.checado_em else '-' }}</td>
                     <td data-label="Motivo">{{ item.motivo }}</td>
-                    <td data-label="Acoes">
+                    <td data-label="Ações">
                         <div class="action-row">
                             <a class="btn btn-secondary" href="{{ item.colaborador_url }}">Ver colaborador</a>
                         </div>
@@ -183,7 +183,7 @@
                     <th>Desktops</th>
                     <th>Equipamentos</th>
                     <th>Motivo</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -211,7 +211,7 @@
                         </details>
                     </td>
                     <td data-label="Motivo">{{ item.motivo }}</td>
-                    <td data-label="Acoes">
+                    <td data-label="Ações">
                         <div class="action-row">
                             <a class="btn btn-secondary" href="{{ item.colaborador_url }}">Ver colaborador</a>
                             <a class="btn btn-outline" href="{{ item.filtro_url }}">Abrir itens</a>
@@ -225,27 +225,27 @@
         <table>
             <thead>
                 <tr>
-                    <th>Patrimonio</th>
+                    <th>Patrimônio</th>
                     <th>Service Tag</th>
                     <th>Tipo</th>
                     <th>Modelo</th>
-                    <th>Usuario</th>
+                    <th>Usuário</th>
                     <th>Status</th>
                     <th>Motivo</th>
-                    <th>Acoes</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
                 {% for item in secao_selecionada.linhas %}
                 <tr>
-                    <td data-label="Patrimonio"><a class="equipment-link asset-code" href="{{ item.historico_url }}">{{ item.patrimonio }}</a></td>
+                    <td data-label="Patrimônio"><a class="equipment-link asset-code" href="{{ item.historico_url }}">{{ item.patrimonio }}</a></td>
                     <td data-label="Service Tag">{{ item.service_tag }}</td>
                     <td data-label="Tipo">{{ item.tipo }}</td>
                     <td data-label="Modelo">{{ item.modelo }}</td>
-                    <td data-label="Usuario">{{ item.usuario }}</td>
+                    <td data-label="Usuário">{{ item.usuario }}</td>
                     <td data-label="Status">{{ item.status }}</td>
                     <td data-label="Motivo">{{ item.motivo }}</td>
-                    <td data-label="Acoes">
+                    <td data-label="Ações">
                         <div class="action-row">
                             <a class="btn btn-secondary" href="{{ item.historico_url }}">Detalhes</a>
                             {% if current_user.can_edit or current_user.is_admin %}
@@ -264,7 +264,7 @@
     {% endif %}
 </div>
 {% elif categoria %}
-<div class="empty-state">Categoria nao encontrada.</div>
+<div class="empty-state">Categoria não encontrada.</div>
 {% endif %}
 
 {% endblock %}
